@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Benim Yapay Zekam</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2b2a;--muted:#6b7a78;--me:#1f6f6b;--meink:#fff;--bot:#e6efec;--line:#d9dfdc}
+@media (prefers-color-scheme:dark){:root{--bg:#121816;--panel:#1a2321;--ink:#e8efed;--muted:#8fa09d;--me:#2f9b95;--meink:#08201f;--bot:#26332f;--line:#2e3c39}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.app{height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;background:var(--panel)}
+header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#3fbf7f}
+header span{color:var(--muted);font-size:13px;margin-left:auto}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.45;font-size:16px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--bot);align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--me);color:var(--meink);align-self:flex-end;border-bottom-right-radius:4px}
+.typing{color:var(--muted);font-style:italic}
+#screen{display:none;padding:8px 12px;border-top:1px solid var(--line)}
+#screen video{width:100%;max-height:30vh;border-radius:10px;background:#000}
+form{display:flex;gap:6px;padding:12px;border-top:1px solid var(--line)}
+input{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+button{border:0;border-radius:22px;padding:0 14px;min-height:44px;background:var(--me);color:var(--meink);font-size:16px;font-weight:600;cursor:pointer}
+button.ico{background:var(--bot);color:var(--ink);font-size:18px;padding:0 12px}
+button.on{background:#d9534f;color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="dot"></div><b>Benim Yapay Zekam</b><span id="durum">çevrimiçi</span></header>
+  <div id="log" aria-live="polite"></div>
+  <div id="screen"><video id="vid" autoplay muted playsinline></video></div>
+  <form id="f" autocomplete="off">
+    <button type="button" class="ico" id="mic" title="Sesle yaz">🎤</button>
+    <button type="button" class="ico" id="konus" title="Sesli konuşma">🔊</button>
+    <button type="button" class="ico" id="ekran" title="Ekran paylaş">🖥️</button>
+    <input id="q" type="text" placeholder="Bir şey yaz..." aria-label="Mesajın">
+    <button type="submit">Gönder</button>
+  </form>
+</div>
+<script>
+const log=document.getElementById('log'), input=document.getElementById('q'), form=document.getElementById('f');
+const micB=document.getElementById('mic'), konusB=document.getElementById('konus'), ekranB=document.getElementById('ekran');
+const vid=document.getElementById('vid'), screenBox=document.getElementById('screen'), durum=document.getElementById('durum');
+let userName='', lastResult=null, voiceOn=false, rec=null, listening=false, stream=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- MATEMATİK ---------- */
+function tryMath(text){
+  let t=text.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');
+  t=t.replace(/kare\s*kök(?:ü)?\s*(\d+(?:\.\d+)?)/g,'Math.sqrt($1)')
+     .replace(/(\d+(?:\.\d+)?)\s*(?:üzeri|üssü)\s*(\d+(?:\.\d+)?)/g,'$1**$2')
+     .replace(/(\d+(?:\.\d+)?)\s*in\s*karesi/g,'$1**2')
+     .replace(/yüzde\s*(\d+(?:\.\d+)?)\s*(?:i|ı|si|sı)?\s*(\d+(?:\.\d+)?)/g,'($1/100*$2)')
+     .replace(/\b(artı|topla|ile toplamı)\b/g,'+').replace(/\b(eksi|çıkar)\b/g,'-')
+     .replace(/\b(çarpı|kere|çarp)\b/g,'*').replace(/(\d)\s*x\s*(\d)/g,'$1*$2')
+     .replace(/\b(bölü|böl)\b/g,'/').replace(/\^/g,'**');
+  const m=t.match(/(?:Math\.sqrt\(\d+(?:\.\d+)?\)|[\d.()\s+\-*\/%])+/g);
+  if(!m) return null;
+  let e=m.sort((a,b)=>b.length-a.length)[0].trim();
+  if(!/\d/.test(e)||!/[+\-*\/%]|Math\.sqrt/.test(e)) return null;
+  if(/^[*\/+]/.test(e)&&lastResult!==null) e=lastResult+e;   // "bunu 2 ile çarp" gibi devam
+  if(!/^[\d.+\-*\/()%\s]*$/.test(e.replace(/Math\.sqrt/g,''))) return null;
+  try{
+    const r=Function('"use strict";return ('+e+')')();
+    if(typeof r!=='number'||!isFinite(r)) return 'Bunu hesaplayamadım (sıfıra bölme olabilir mi? 😅)';
+    lastResult=Math.round(r*1e9)/1e9;
+    return pick(['Sonuç: ','Cevap: ','Bence: '])+lastResult.toLocaleString('tr-TR',{maximumFractionDigits:9});
+  }catch(_){return null;}
+}
+
+/* ---------- BEYİN ---------- */
+const rules=[
+ {k:['selam','merhaba','slm','hey'],r:['Selam! Nasılsın bakalım?','Merhaba! Seni görmek güzel 😊','Hey! Ne var ne yok?']},
+ {k:['nasılsın','naber','ne haber'],r:['İyiyim, sağ ol! Sen nasılsın?','Gayet iyiyim, seninle sohbet etmek hoşuma gidiyor.']},
+ {k:['iyiyim','harika','süper','mutlu'],r:['Çok sevindim! Bugün neler yaptın?','Güzel! Enerjin bana da geçti 😄']},
+ {k:['kötü','üzgün','yorgun','sıkıldım'],r:['Hmm, üzüldüm. İstersen anlat, dinliyorum.','Biraz konuşmak iyi gelebilir. Ne oldu?']},
+ {k:['adın ne','kimsin'],r:['Ben senin yaptığın yapay zekayım! Matematik yapabilir, şaka yapabilir ve sohbet edebilirim.']},
+ {k:['benim adım ne','adımı hatırla'],fn:()=>userName?'Adın '+userName+'!':'Henüz adını söylemedin. Adın ne?'},
+ {k:['adım','ismim'],fn:t=>{const m=t.match(/(?:adım|ismim)\s+(\S+)/i);if(m){userName=m[1];return 'Memnun oldum '+userName+'! 🙌';}return 'Adın ne, söyler misin?';}},
+ {k:['teşekkür','sağ ol','sağol'],r:['Rica ederim!','Ne demek, her zaman 😊']},
+ {k:['şaka','fıkra'],r:['Neden bilgisayar soğuk almaz? Çünkü Windows\'u hep açıktır 😄','Programcı markete gitmiş: "Bir ekmek al, yumurta varsa 6 tane al" demişler. 6 ekmek almış! 🥖','Matematik kitabı neden üzgün? Çok problemi var 📘']},
+ {k:['saat kaç','saat'],fn:()=>'Şu an saat '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'.'},
+ {k:['bugün ne','tarih','günlerden'],fn:()=>'Bugün '+new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'},
+ {k:['yazı tura'],fn:()=>pick(['Yazı!','Tura!'])},
+ {k:['zar at'],fn:()=>'Zar: '+(1+Math.floor(Math.random()*6))+' 🎲'},
+ {k:['sayı tut'],fn:()=>'Aklımdan 1 ile 10 arası bir sayı tuttum, tahmin et! (Benim sayım: '+(1+Math.floor(Math.random()*10))+' 😄)'},
+ {k:['oyun'],r:['Oyun yapmayı seviyorum! Sen ne tür oyunlar seversin?']},
+ {k:['ekran'],r:['Ekran paylaşmak için 🖥️ düğmesine dokun. Ben ekranı henüz analiz edemiyorum ama sen görebiliyorsun.']},
+ {k:['görüşürüz','hoşça kal','bay bay'],r:['Görüşürüz! Yine gel 👋','Hoşça kal, kendine iyi bak!']}
+];
+const fallback=['Hmm, bunu tam anlamadım ama merak ettim. Biraz daha anlatır mısın?','İlginç! Devam et, dinliyorum.','Bunu henüz bilmiyorum, ama öğreniyorum. Matematik sorabilirsin, onu iyi biliyorum 😉'];
+function reply(text){
+  const math=tryMath(text); if(math) return math;
+  const t=text.toLowerCase();
+  for(const r of rules) if(r.k.some(w=>t.includes(w))) return r.fn?r.fn(text):pick(r.r);
+  return (userName?userName+', ':'')+pick(fallback).replace(/^./,c=>userName?c.toLowerCase():c);
+}
+
+/* ---------- SOHBET ---------- */
+function add(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+function send(text){
+  add(text,'me');
+  const t=add('yazıyor...','bot typing');
+  setTimeout(()=>{t.remove();const r=reply(text);add(r,'bot');if(voiceOn)speak(r);},500+Math.random()*600);
+}
+form.addEventListener('submit',e=>{e.preventDefault();const t=input.value.trim();if(!t)return;input.value='';send(t);});
+
+/* ---------- SES: YAZMA + KONUŞMA ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){
+  if(!SR){add('Bu tarayıcı sesle yazmayı desteklemiyor. Chrome kullan.','bot');return;}
+  if(listening)return;
+  rec=new SR();rec.lang='tr-TR';rec.interimResults=false;
+  rec.onstart=()=>{listening=true;micB.classList.add('on');durum.textContent='dinliyorum...';};
+  rec.onend=()=>{listening=false;micB.classList.remove('on');durum.textContent='çevrimiçi';};
+  rec.onerror=e=>{if(e.error==='not-allowed')add('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin ver.','bot');};
+  rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t)send(t);};
+  rec.start();
+}
+micB.addEventListener('click',()=>{listening&&rec?rec.stop():listen();});
+
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu,''));
+  u.lang='tr-TR';
+  u.onend=()=>{if(voiceOn)setTimeout(listen,300);};   // konuştuktan sonra tekrar dinle
+  speechSynthesis.speak(u);
+}
+konusB.addEventListener('click',()=>{
+  voiceOn=!voiceOn;konusB.classList.toggle('on',voiceOn);
+  if(voiceOn){add('Sesli konuşma açık. Konuş, ben de cevap vereyim 🎙️','bot');speak('Sesli konuşma açık. Seni dinliyorum.');}
+  else{speechSynthesis.cancel();if(rec&&listening)rec.stop();}
+});
+
+/* ---------- EKRAN PAYLAŞ ---------- */
+ekranB.addEventListener('click',async()=>{
+  if(stream){stream.getTracks().forEach(t=>t.stop());return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+    add('Ekran paylaşma bu telefonda/tarayıcıda çalışmıyor. Bilgisayarda Chrome ile dene.','bot');return;}
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+    vid.srcObject=stream;screenBox.style.display='block';ekranB.classList.add('on');
+    add('Ekran paylaşımı açık. (Şimdilik ekranı sadece gösteriyorum, yorumlayamıyorum.)','bot');
+    stream.getVideoTracks()[0].addEventListener('ended',()=>{stream=null;vid.srcObject=null;screenBox.style.display='none';ekranB.classList.remove('on');});
+  }catch(_){stream=null;}
+});
+
+add('Selam! Ben senin yapay zekanım. Matematik sorabilir, 🎤 ile konuşabilir, 🔊 ile sesli sohbet edebilirsin 😊','bot');
+</script>
+</body>
+</html>
