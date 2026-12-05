@@ -1,6 +1,11 @@
 {
-  "manifest_version": 3,
-  "name": "Oyunum",
-  "version": "1.0.0",
-  "description": "Oyun manifest dosyası"
+  "name": "Chatbot",
+  "short_name": "Chatbot",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10a37f",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }
