@@ -83,7 +83,7 @@ const ag=i=>$(i).style.display='flex',kp=i=>$(i).style.display='none',lc=s=>s.to
 const ISIM=['Chatbot','Chatbot Plus','Chatbot Pro','Chatbot Ultra Pro'],FY=[0,50,100,150],GC=[700,450,220,60],GUNLUK=50,YONETICI='1234';
 const ACIKL=['Sohbet + tüm matematik (EBOB, kök, denklem, büyük sayılar)','+ Kodlama: Lua, C, Python, JS, HTML','+ Roblox ve oyun kodları (uzun kodlar)','+ Adım adım işlem, en hızlı cevap'];
 const DEF={ac:'#10a37f',tema:'acik',stil:'samimi',fs:16,hiz:1,sesli:false,isim:''};
-let S={mode:0,kredi:0,acik:[1,0,0,0],gun:'',say:0,learn:[],chats:[],cur:null,set:Object.assign({},DEF)},last=null;
+let S={mode:0,kredi:0,acik:[1,0,0,0],gun:'',say:0,ban:0,learn:[],chats:[],cur:null,set:Object.assign({},DEF)},last=null,G=null,kapatF=false;
 try{const k=JSON.parse(localStorage.getItem('cbp4'));if(k&&k.acik){Object.assign(S,k);S.set=Object.assign({},DEF,k.set)}}catch(_){}
 const save=()=>{try{localStorage.setItem('cbp4',JSON.stringify(S))}catch(_){}};
 setTimeout(()=>{$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),550)},1200);
@@ -114,10 +114,11 @@ const kilit=i=>'🔒 Bu özellik '+ISIM[i]+' modunda ('+FY[i]+' 💎). Üstteki 
 /* SOHBET YÖNETİMİ */
 const cur=()=>S.chats.find(c=>c.id===S.cur);
 function sis(m){const d=document.createElement('div');d.className='m mu';d.textContent=m;$('em').style.display='none';box.appendChild(d);lg.scrollTop=lg.scrollHeight}
+function kapali(){const c=cur(),q=$('q'),k=!!(c&&c.k);q.disabled=k;q.placeholder=k?'Sohbet kapatıldı. ✎ ile yeni sohbet başlat':"Chatbot'a sor"}
 function yeni(){const c={id:Date.now(),t:'Yeni sohbet',m:[]};S.chats.unshift(c);S.cur=c.id;save();render();dr(false)}
 function liste(){const l=$('chl');l.innerHTML='';S.chats.forEach(c=>{const r=document.createElement('div');r.className='ci'+(c.id===S.cur?' sel':'');const b=document.createElement('button');b.textContent=c.t;b.onclick=()=>{S.cur=c.id;save();render();dr(false)};const x=document.createElement('button');x.textContent='🗑';x.onclick=()=>{S.chats=S.chats.filter(z=>z.id!==c.id);if(S.cur===c.id)S.cur=S.chats[0]?S.chats[0].id:null;if(!S.cur)yeni();else{save();render()}};r.append(b,x);l.appendChild(r)})}
-function render(){box.innerHTML='';const c=cur();$('em').style.display=c&&c.m.length?'none':'flex';if(c)c.m.forEach(m=>draw(m,false));liste();lg.scrollTop=lg.scrollHeight}
-function ekle(r,t,c,an){const k=cur(),m={r,t,c};k.m.push(m);if(r==='u'&&k.m.length===1)k.t=t.slice(0,30);$('em').style.display='none';draw(m,an);liste();save()}
+function render(){box.innerHTML='';const c=cur();$('em').style.display=c&&c.m.length?'none':'flex';if(c)c.m.forEach(m=>draw(m,false));liste();kapali();lg.scrollTop=lg.scrollHeight}
+function ekle(r,t,c,an){const k=cur(),m={r,t,c};k.m.push(m);if(r==='u'&&k.m.length===1)k.t=t.slice(0,30);$('em').style.display='none';draw(m,an);liste();if(r==='b'&&kapatF){kapatF=false;k.k=true;kapali()}save()}
 function yaz(el,txt,done){let i=0;const st=Math.max(1,Math.ceil(txt.length/50));(function s(){i=Math.min(txt.length,i+st);el.textContent=txt.slice(0,i);lg.scrollTop=lg.scrollHeight;i<txt.length?setTimeout(s,[28,20,12,5][S.mode]):done()})()}
 function draw(m,an){const d=document.createElement('div');
 if(m.r==='u'){d.className='m me';d.textContent=m.t;box.appendChild(d);lg.scrollTop=lg.scrollHeight;return}
@@ -353,15 +354,93 @@ for(const e of KOD)if(e.k.some(w=>t.includes(w))){if(S.mode<e.l)return kilit(e.l
 if(!/kod|script|lua|roblox/.test(t))return null;
 return S.mode<1?kilit(1):'Şunları biliyorum: Lua, C, Python, JavaScript, HTML'+(S.mode>=2?', yılan oyunu ve Roblox kodları (leaderstats, coin, ölüm parçası, hız, GUI, ışınlanma, düşman takibi, silah, mağaza, veri kaydı, gece-gündüz, ağaç kesme)':'')+'. Örnek: "Roblox coin kodu" ya da "Lua sınıf kodu".'}
 
+/* SAYGI SİSTEMİ */
+const cl=s=>s.replace(/(.)\1+/g,'$1');
+const KUFUR=['amk','aq','amq','amına','amina','siktir','sikerim','sikim','orospu','piç','yarrak','yarak','göt','götveren','ananı','anani','puşt','gavat','şerefsiz','serefsiz'].map(cl);
+const HAKARET=['mal','aptal','salak','gerizekalı','gerzek','dangalak','ahmak','budala','embesil'].map(cl);
+function kufur(t){const w=t.split(/[^a-zçğıöşü0-9@$]+/).filter(Boolean).map(x=>cl(x.replace(/@/g,'a').replace(/\$/g,'s')));
+if(w.some(x=>KUFUR.some(k=>x===k||(k.length>4&&x.startsWith(k)))))return 2;
+if(w.some(x=>HAKARET.includes(x))&&(w.length<=4||w.includes('sen')||w.includes('sana')))return 1;return 0}
+const UY=['Bu tür sözlerin kırıcı olduğunu biliyorum 🙏 Benimle saygılı konuşursan seve seve yardım ederim. (Uyarı 1/3)','Uyarı 2/3: Böyle konuşmaya devam edersen sohbeti kapatacağım ve bir süre konuşmayacağım.','Uyarı 3/3: Sohbeti kapatıyorum. 60 saniye boyunca konuşmayacağım. Saygılı konuşmak istersen sonra yeni sohbet başlatabilirsin.'];
+function uyar(){const c=cur();c.u=(c.u||0)+1;if(c.u>=3){kapatF=true;S.ban=Date.now()+60000}save();return{t:UY[Math.min(c.u,3)-1]}}
+
+/* OYUNLAR */
+function soru(){const r=n=>1+Math.floor(Math.random()*n),k=r(4);let a,b;
+if(k===1){a=r(50);b=r(50);G.s=a+' + '+b;G.a=a+b}
+else if(k===2){a=r(80)+20;b=r(a);G.s=a+' - '+b;G.a=a-b}
+else if(k===3){a=r(12);b=r(12);G.s=a+' × '+b;G.a=a*b}
+else{b=r(10)+1;a=b*r(12);G.s=a+' ÷ '+b;G.a=a/b}
+return{t:'Soru: '+G.s+' = ?  ("bitir" ile çık)'}}
+function oyun(t){
+if(G&&/^(bitir|dur|çık|vazgeç)$/.test(t)){const p=G.p;G=null;return{t:'Oyun bitti 👋'+(p?' Skorun: '+p:'')}}
+if(/sayı tahmin/.test(t)){G={t:'s',n:1+Math.floor(Math.random()*100),h:7};return{t:'1 ile 100 arasında bir sayı tuttum 🎯 7 hakkın var. Tahmin et! (çıkmak için "bitir")'}}
+if(/matematik (sorusu|yarışı)|bana soru sor/.test(t)){G={t:'m',p:0};return soru()}
+if(/taş kağıt makas/.test(t)){G={t:'k',p:0};return{t:'Taş, kağıt ya da makas yaz! ✊✋✌️ (çıkmak için "bitir")'}}
+if(!G)return null;let m;
+if(G.t==='s'&&(m=t.match(/\d+/))){const g=+m[0];G.h--;
+if(g===G.n){const o=G.h*2+3;S.kredi+=o;save();ciz();G=null;return{t:'Doğru! 🎉 +'+o+' 💎'}}
+if(G.h<=0){const n=G.n;G=null;return{t:'Hakların bitti 😅 Sayı '+n+' idi.'}}
+return{t:(g<G.n?'Daha büyük ⬆️':'Daha küçük ⬇️')+' ('+G.h+' hakkın kaldı)'}}
+if(G.t==='m'&&(m=t.match(/-?\d+(?:[.,]\d+)?/))){const v=parseFloat(m[0].replace(',','.')),ok=Math.abs(v-G.a)<1e-9;let s;
+if(ok){G.p++;S.kredi+=3;save();ciz();s='Doğru! ✅ +3 💎 (skor '+G.p+')'}else s='Yanlış ❌ Cevap '+G.a+' idi.';
+return{t:s+'\n\nSıradaki: '+soru().t.replace(/^Soru: /,'')}}
+if(G.t==='k'){const w=['taş','kağıt','makas'],u=/taş|tas/.test(t)?0:/kağıt|kagit/.test(t)?1:/makas/.test(t)?2:-1;if(u<0)return null;
+const b=Math.floor(Math.random()*3),r=(u-b+3)%3;
+if(r===1){S.kredi+=2;save();ciz();G.p++}
+return{t:'Ben '+w[b]+' dedim. '+(r===0?'Berabere 🤝':r===1?'Sen kazandın! 🎉 +2 💎':'Ben kazandım 😎')}}
+return null}
+
+/* BİLGİ */
+const BASK={};'türkiye:Ankara,fransa:Paris,almanya:Berlin,ingiltere:Londra,italya:Roma,ispanya:Madrid,japonya:Tokyo,çin:Pekin,rusya:Moskova,abd:Washington,amerika:Washington,kanada:Ottawa,brezilya:Brasilia,arjantin:Buenos Aires,mısır:Kahire,hindistan:Yeni Delhi,azerbaycan:Bakü,gürcistan:Tiflis,iran:Tahran,irak:Bağdat,suudi arabistan:Riyad,yunanistan:Atina,portekiz:Lizbon,hollanda:Amsterdam,belçika:Brüksel,isviçre:Bern,avusturya:Viyana,polonya:Varşova,ukrayna:Kiev,güney kore:Seul,avustralya:Canberra,meksika:Meksiko'.split(',').forEach(s=>{const[a,b]=s.split(':');BASK[a]=b});
+const FACT=[
+[/en büyük okyanus/,'Pasifik Okyanusu.'],
+[/en uzun nehir/,'Nil Nehri (bazı ölçümlere göre Amazon).'],
+[/en yüksek dağ/,'Everest Dağı, yaklaşık 8.849 metre.'],
+[/en büyük ülke|yüzölçümü en büyük/,'Rusya, yüzölçümü bakımından en büyük ülke.'],
+[/kaç gezegen/,'Güneş Sistemi\'nde 8 gezegen var.'],
+[/ışık hızı/,'Yaklaşık 299.792 km/sn.'],
+[/pi sayısı|\bpi kaç/,'Pi ≈ 3,14159265358979.'],
+[/kaç kıta/,'7 kıta (bazı kaynaklarda 6 ya da 5).'],
+[/kaç kemik|kemiği var/,'Yetişkin insanda 206 kemik var.'],
+[/en hızlı hayvan/,'Dalışta şahin (300 km/sa üstü), karada çita (yaklaşık 100 km/sa).'],
+[/atatürk.*(doğ|doğdu)/,'Mustafa Kemal Atatürk 1881\'de Selanik\'te doğdu.'],
+[/cumhuriyet.*(ilan|ne zaman)/,'Cumhuriyet 29 Ekim 1923\'te ilan edildi.'],
+[/istanbul.*fetih|fetih.*istanbul/,'İstanbul 1453\'te II. Mehmed (Fatih) tarafından fethedildi.'],
+[/aya ilk (çıkan|giden|insan)/,'1969\'da Apollo 11 ile Neil Armstrong ve Buzz Aldrin.'],
+[/yapay zeka nedir/,'Yapay zeka, bilgisayarların öğrenme, konuşma ve problem çözme gibi insan işlerini taklit etmesidir.'],
+[/roblox nedir/,'Roblox, oyun yapıp oynayabildiğin bir platform. Oyunlar Lua diliyle kodlanır.'],
+[/lua nedir/,'Lua, Roblox\'ta kullanılan hafif ve kolay bir programlama dilidir.'],
+[/python nedir/,'Python, okunması kolay, çok amaçlı bir programlama dilidir.'],
+[/javascript nedir/,'JavaScript, web sayfalarını hareketli ve etkileşimli yapan dildir.'],
+[/html nedir/,'HTML, web sayfalarının iskeletini yazdığın dildir.'],
+[/fotosentez/,'Bitkilerin ışık, su ve karbondioksitten besin ve oksijen üretmesidir.'],
+[/suyun formülü/,'H2O.'],[/en büyük gezegen/,'Jüpiter.']];
+const BR={km:['u',1000],kilometre:['u',1000],m:['u',1],metre:['u',1],cm:['u',.01],santimetre:['u',.01],mm:['u',.001],milimetre:['u',.001],mil:['u',1609.344],ton:['k',1000],kg:['k',1],kilo:['k',1],kilogram:['k',1],g:['k',.001],gram:['k',.001],lt:['h',1],litre:['h',1],ml:['h',.001],mililitre:['h',.001],sn:['z',1],saniye:['z',1],dk:['z',60],dakika:['z',60],saat:['z',3600],gün:['z',86400],gun:['z',86400]};
+function birim(t){const m=t.match(/(\d+(?:[.,]\d+)?)\s*([a-zçğıöşü]+)/);if(!m)return null;const a=BR[m[2]];if(!a)return null;
+const rest=t.slice(m.index+m[0].length).match(/[a-zçğıöşü]+/g)||[];
+const b=rest.map(w=>BR[w]&&[w,BR[w]]).find(x=>x&&x[1][0]===a[0]);if(!b)return null;
+const v=parseFloat(m[1].replace(',','.'))*a[1]/b[1][1];
+return m[1]+' '+m[2]+' = '+(Math.round(v*1e6)/1e6).toLocaleString('tr-TR',{maximumFractionDigits:6})+' '+b[0]}
+const ENG={merhaba:'hello',selam:'hi',teşekkürler:'thank you',evet:'yes',hayır:'no',su:'water',ekmek:'bread',elma:'apple',kedi:'cat',köpek:'dog',okul:'school',kitap:'book',araba:'car',ev:'house',güzel:'beautiful',sevgi:'love',arkadaş:'friend',oyun:'game',para:'money',zaman:'time'};
+function bilgi(t){let m;
+if(/başkent/.test(t)){for(const k in BASK)if(t.includes(k))return{t:k.charAt(0).toLocaleUpperCase('tr')+k.slice(1)+' başkenti: '+BASK[k]+'.'}}
+for(const[re,a]of FACT)if(re.test(t))return{t:a};
+const b=birim(t);if(b)return{t:b};
+if(m=t.match(/(-?\d+(?:[.,]\d+)?)\s*(?:derece\s*)?(celsius|santigrat|fahrenheit)/)){const v=parseFloat(m[1].replace(',','.'));
+return{t:m[2]==='fahrenheit'?v+' °F = '+(Math.round((v-32)*5/9*100)/100)+' °C':v+' °C = '+(Math.round((v*9/5+32)*100)/100)+' °F'}}
+if(/yılbaşı/.test(t)&&/kaç gün|ne kadar/.test(t)){const n=new Date(),d=Math.ceil((new Date(n.getFullYear()+1,0,1)-n)/864e5);return{t:'Yılbaşına '+d+' gün kaldı 🎆'}}
+if(m=t.match(/(\d{4})[^\d]*(doğum|doğdum)/)){return{t:'Yaklaşık '+(new Date().getFullYear()-m[1])+' yaşındasın 🎂'}}
+if(/şifre (üret|oluştur|ver)|parola (üret|oluştur)/.test(t)){const c='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!?#',a=new Uint32Array(12);crypto.getRandomValues(a);return{t:'Güçlü şifre: '+[...a].map(x=>c[x%c.length]).join('')+'\nBunu bir yere not al, kimseyle paylaşma.'}}
+if(m=t.match(/([a-zçğıöşü]+)\s+(?:kelimesi\s+)?ingilizce/)){if(ENG[m[1]])return{t:m[1]+' = '+ENG[m[1]]}}
+return null}
+
 /* SOHBET BEYNİ */
-const BILGI=[[['türkiye','başkent'],'Türkiye\'nin başkenti Ankara.'],[['fransa','başkent'],'Fransa\'nın başkenti Paris.'],[['almanya','başkent'],'Almanya\'nın başkenti Berlin.'],[['bir yılda','kaç gün'],'Bir yıl 365 gün, artık yıl 366.'],[['en büyük gezegen'],'Jüpiter.'],[['suyun formülü'],'H2O.'],[['roblox nedir'],'Roblox, oyun yapıp oynayabildiğin bir platform. Oyunlar Lua dili ile kodlanır.'],[['html nedir'],'HTML, web sayfalarının iskeletini yazdığın dil.']];
 const rules=[
-{k:['mal','aptal','salak','gerizekalı','saçma'],r:['Hahaha, olabilir! Ama öğreniyorum. Bana "öğret: soru = cevap" yazarak öğretebilirsin 😄']},
 {k:['selam','merhaba','slm','hey'],r:['Selam! Nasılsın bakalım?','Merhaba! Seni görmek güzel 😊']},
 {k:['nasılsın','naber'],r:['İyiyim, sağ ol! Sen nasılsın?']},
 {k:['iyiyim','harika','süper'],r:['Çok sevindim! Bugün neler yaptın?']},
 {k:['kötü','üzgün','yorgun','sıkıldım'],r:['Üzüldüm. İstersen anlat, dinliyorum.']},
-{k:['adın ne','kimsin'],r:['Ben senin yaptığın yapay zekayım! Matematik çözer, kod yazarım 😎']},
+{k:['adın ne','kimsin'],r:['Ben senin yaptığın yapay zekayım! Matematik çözer, kod yazar, oyun oynarım 😎']},
 {k:['benim adım ne'],fn:()=>S.set.isim?'Adın '+S.set.isim+'!':'Söylemedin, adın ne?'},
 {k:['adım','ismim'],fn:t=>{const m=t.match(/(?:adım|ismim)\s+(\S+)/i);if(m){S.set.isim=m[1];save();return 'Memnun oldum '+m[1]+'! 🙌'}return 'Adın ne?'}},
 {k:['teşekkür','sağ ol'],r:['Rica ederim!']},
@@ -376,15 +455,21 @@ if(k==='komik')s+=pick([' 😂',' 🤪',' (şaka şaka, ciddiyim!)',' 😎']);
 if(k==='kisa')s=s.split('\n')[0].split(/(?<=[.!?])\s/)[0];
 return S.set.isim&&k==='samimi'&&Math.random()<.25?S.set.isim+', '+s.charAt(0).toLowerCase()+s.slice(1):s}
 function reply(text){const t=lc(text).trim();
-if(t.startsWith('/yonetici')){if(t.split(/\s+/)[1]===YONETICI){S.acik=[1,1,1,1];S.kredi=99999;save();ciz();return 'Yönetici modu açıldı 🔑 Tüm modlar açık.'}return 'Şifre yanlış.'}
+if(t.startsWith('/yonetici')){if(t.split(/\s+/)[1]===YONETICI){S.acik=[1,1,1,1];S.kredi=99999;S.ban=0;save();ciz();return 'Yönetici modu açıldı 🔑 Tüm modlar açık.'}return 'Şifre yanlış.'}
+if(kufur(t))return uyar();
 const o=text.match(/^öğret\s*:?\s*(.+?)\s*=\s*(.+)$/i);
 if(o){S.learn.push([lc(o[1]),o[2]]);save();return 'Öğrendim! "'+o[1]+'" deyince "'+o[2]+'" diyeceğim ✅'}
 for(const[q,a]of S.learn)if(t.includes(q))return a;
+const g=oyun(t);if(g)return g;
+const b=bilgi(t);if(b)return b;
 const kd=kod(t);if(kd)return kd;const m=mat(text);if(m)return m;
-for(const[ks,a]of BILGI)if(ks.every(w=>t.includes(w)))return a;
 for(const r of rules)if(r.k.some(w=>t.includes(w)))return r.fn?r.fn(text):pick(r.r);
 return pick(['Bunu bilmiyorum 😅 Bana öğretebilirsin: "öğret: soru = cevap"','Henüz öğrenmedim. "öğret: soru = cevap" yaz, hatırlarım!'])}
-function gonder(text,cb){text=text.trim();if(!text)return;if(!cur())yeni();ekle('u',text);
+function gonder(text,cb){text=text.trim();if(!text)return;
+if(S.ban&&Date.now()<S.ban){if(!cur())yeni();sis('Şu an konuşmuyorum 🤐 '+Math.ceil((S.ban-Date.now())/1000)+' saniye sonra tekrar dene.');cb&&cb('Şu an konuşmuyorum.');return}
+if(!cur())yeni();
+if(cur().k){sis('Bu sohbet kapatıldı. ✎ ile yeni sohbet başlatabilirsin.');cb&&cb('Bu sohbet kapatıldı.');return}
+ekle('u',text);
 const ty=document.createElement('div');ty.className='m mu';ty.textContent='●●●';box.appendChild(ty);lg.scrollTop=lg.scrollHeight;
 setTimeout(()=>{ty.remove();let r=reply(text),s,c;if(typeof r==='string'){r=stil(r);s=r}else{s=r.t;c=r.c}
 ekle('b',s,c,true);if(++S.say%5===0){S.kredi+=5;ciz()}save();
@@ -393,7 +478,7 @@ function yolla(){const t=$('q').value.trim();if(!t)return;$('q').value='';$('act
 $('f').onsubmit=e=>{e.preventDefault();yolla()};
 $('q').oninput=()=>$('act').textContent=$('q').value.trim()?'➤':'🎧';
 $('act').onclick=()=>{if($('q').value.trim())yolla();else{vOn=true;sz=0;ag('vo');$('vtx').textContent='';dongu()}};
-['1 milyon çarpı 1 milyon','Karekök 144','EBOB(24, 36)','2x+3=11','Roblox coin kodu','Bir şaka yap'].forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>gonder(s);$('oner').appendChild(b)});
+['1 milyon çarpı 1 milyon','Karekök 144','EBOB(24, 36)','2x+3=11','Matematik sorusu sor','Roblox coin kodu'].forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>gonder(s);$('oner').appendChild(b)});
 
 /* SES */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,lis=false,vOn=false,sz=0,st=null;
