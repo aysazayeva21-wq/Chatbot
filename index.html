@@ -587,3 +587,178 @@ const _rn=render;render=function(){_rn();oner()};
 gun();seri();rozet();ciz();render();
 })();
 </script>
+<script>
+(function(){
+const dl=()=>S.dil||'tr',cap=s=>s.charAt(0).toLocaleUpperCase('tr')+s.slice(1);
+const nz=s=>s.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const nk=t=>[nz(lc(t)),nz(t.toLowerCase())];
+const st=document.createElement('style');st.textContent='.cd select{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--ub);color:var(--ink)}';document.head.appendChild(st);
+
+/* ARAYÜZ DİLİ: TR / AZ / EN */
+const UIT={tr:{ph:"Chatbot'a sor",em:'Bugün nasıl yardımcı olabilirim?',yeni:'✎ Yeni sohbet',ayar:'⚙️ Ayarlar',ara:'🔍 Sohbetlerde ara'},az:{ph:'Chatbot-a sual ver',em:'Bu gün sənə necə kömək edə bilərəm?',yeni:'✎ Yeni söhbət',ayar:'⚙️ Parametrlər',ara:'🔍 Söhbətlərdə axtar'},en:{ph:'Ask Chatbot',em:'How can I help you today?',yeni:'✎ New chat',ayar:'⚙️ Settings',ara:'🔍 Search chats'}};
+function uid(){const u=UIT[dl()],h=document.querySelector('#em h1');if(h)h.textContent=u.em;$('yeniB').textContent=u.yeni;$('ayB').textContent=u.ayar;const a=$('ara');if(a)a.placeholder=u.ara;if(!$('q').disabled)$('q').placeholder=u.ph}
+const _kp=kapali;kapali=function(){_kp();uid()};
+const rows=$('ss').querySelectorAll('.rw'),son=rows[rows.length-1];
+const r1=document.createElement('div');r1.className='rw';r1.innerHTML='<label>🌐 Dil / Dil / Language</label><div class="chips" id="s_dil"></div>';
+const r2=document.createElement('div');r2.className='rw';r2.innerHTML='<label>🎙️ Ses dili (konuşma ve dinleme)</label><select id="s_ses"></select>';
+son.before(r1,r2);
+function dilChips(){const c=$('s_dil');c.innerHTML='';[['tr','🇹🇷 Türkçe'],['az','🇦🇿 Azərbaycanca'],['en','🇬🇧 English']].forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(dl()===v?' sel':'');b.textContent=t;b.onclick=()=>{S.dil=v;save();dilChips();uid()};c.appendChild(b)})}
+const SES=[['','Dile göre otomatik'],['tr-TR','Türkçe'],['az-AZ','Azərbaycanca'],['en-US','English (US)'],['en-GB','English (UK)'],['de-DE','Deutsch'],['fr-FR','Français'],['es-ES','Español'],['it-IT','Italiano'],['pt-BR','Português'],['nl-NL','Nederlands'],['sv-SE','Svenska'],['da-DK','Dansk'],['nb-NO','Norsk'],['fi-FI','Suomi'],['pl-PL','Polski'],['cs-CZ','Čeština'],['hu-HU','Magyar'],['ro-RO','Română'],['bg-BG','Български'],['sr-RS','Srpski'],['hr-HR','Hrvatski'],['el-GR','Ελληνικά'],['ru-RU','Русский'],['uk-UA','Українська'],['ka-GE','ქართული'],['hy-AM','Հայերեն'],['kk-KZ','Қазақша'],['uz-UZ','Oʻzbekcha'],['ar-SA','العربية'],['fa-IR','فارسی'],['ur-PK','اردو'],['he-IL','עברית'],['hi-IN','हिन्दी'],['bn-BD','বাংলা'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['th-TH','ไทย'],['vi-VN','Tiếng Việt'],['id-ID','Bahasa Indonesia'],['ms-MY','Bahasa Melayu'],['fil-PH','Filipino'],['ja-JP','日本語'],['ko-KR','한국어'],['zh-CN','中文'],['sw-KE','Kiswahili'],['af-ZA','Afrikaans']];
+const ss=$('s_ses');SES.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;ss.appendChild(o)});ss.value=S.ses||'';ss.onchange=()=>{S.ses=ss.value;save()};
+const vl=()=>S.ses||({tr:'tr-TR',az:'az-AZ',en:'en-US'})[dl()];
+dinle=function(ok,son){if(!SR){bildir('Bu tarayıcı ses tanımayı desteklemiyor. Chrome ile aç.');son&&son(false,'yok');return}
+if(lis)return;const r=new SR();rec=r;r.lang=vl();let got=false,err='';
+r.onstart=()=>{lis=true;$('mic').classList.add('on')};
+r.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t){got=true;ok(t)}};
+r.onerror=e=>{err=e.error;if(HATA[e.error])bildir(HATA[e.error])};
+r.onend=()=>{lis=false;$('mic').classList.remove('on');son&&son(got,err)};
+try{r.start()}catch(_){lis=false}};
+soyle=function(text,bitti){if(!('speechSynthesis' in window)){bitti&&bitti();return}speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu,''));u.lang=vl();u.rate=S.set.hiz;let b=false;const f=()=>{if(!b){b=true;bitti&&bitti()}};u.onend=u.onerror=f;speechSynthesis.speak(u);if(bitti)setTimeout(f,20000)};
+
+/* SELAMLAŞMA, KISALTMA VE DUA KALIPLARI */
+const K=[
+['sa|selamun aleykum|selamün aleyküm|selamunaleykum|esselamu aleyküm|selamın aleyküm|əssəlamu əleykum|salam əleykum|assalamu alaikum|assalamu alaykum',{tr:'Aleyküm selam! 🤲 Hoş geldin, nasılsın?',az:'Əleykum salam! 🤲 Xoş gəldin, necəsən?',en:'Wa alaykum assalam! 🤲 Welcome, how are you?'}],
+['as|aleyküm selam|aleykum selam|ve aleyküm selam|və əleykum salam|əleykum salam|wa alaykum assalam|alaykum salam',{tr:'Hoş geldin! 😊 Nasılsın?',az:'Xoş gəldin! 😊 Necəsən?',en:'Welcome! 😊 How are you?'}],
+['slm|selam|selamlar|merhaba|merhabalar|mrb|mrhb|hey|heyo|salam|salamlar|hi|hello|hey there',{tr:'Selam! 👋 Nasılsın bakalım?',az:'Salam! 👋 Necəsən?',en:'Hi there! 👋 How are you?'}],
+['nasılsın|nasılsınız|nslsn|nbr|naber|ne haber|ne var ne yok|necəsən|necəsiniz|nə var nə yox|how are you|how r u|whats up|what s up|sup|hru',{tr:'İyiyim, sağ ol! Sen nasılsın? 😊',az:'Yaxşıyam, sağ ol! Sən necəsən? 😊',en:"I'm doing great, thanks! How about you? 😊"}],
+['iyiyim|iyi|iyidir|çok iyiyim|yaxşıyam|əlayam|əla|im fine|i m fine|fine|good|great',{tr:'Çok sevindim! 😄 Bugün neler yaptın?',az:'Çox şadam! 😄 Bu gün nələr etdin?',en:'Glad to hear that! 😄 What did you do today?'}],
+['sağ ol|sağol|saol|eyvallah|eyw|eyv|tşk|tşkr|teşekkürler|teşekkür ederim|tesekkurler|çox sağ ol|təşəkkür|təşəkkür edirəm|sağ olun|thanks|thank you|thx|ty',{tr:'Rica ederim! 😊',az:'Xahiş edirəm! 😊',en:"You're welcome! 😊"}],
+['günaydın|gunaydin|günaydınlar|sabahın xeyir|sabahınız xeyir|good morning|gm',{tr:'Günaydın! ☀️ Güzel bir gün olsun.',az:'Sabahın xeyir! ☀️ Gün xoş keçsin.',en:'Good morning! ☀️ Have a great day.'}],
+['iyi geceler|ig|gecən xeyrə|gecəniz xeyrə|good night|gn',{tr:'İyi geceler! 🌙 Tatlı rüyalar.',az:'Gecən xeyrə! 🌙 Şirin yuxular.',en:'Good night! 🌙 Sweet dreams.'}],
+['iyi akşamlar|axşamınız xeyir|axşamın xeyir|good evening',{tr:'İyi akşamlar! 🌆',az:'Axşamın xeyir! 🌆',en:'Good evening! 🌆'}],
+['iyi günler|xoş günlər|have a nice day',{tr:'Sana da iyi günler! 😊',az:'Sənə də xoş günlər! 😊',en:'You too! 😊'}],
+['hoş geldin|hoşgeldin|hoş geldiniz|xoş gəldin|xoş gəlmisən|welcome',{tr:'Hoş bulduk! 😊',az:'Xoş gördük! 😊',en:'Thank you! 😊'}],
+['hoş bulduk|xoş gördük',{tr:'Ne güzel, buyur! 😊',az:'Buyur! 😊',en:'Great to see you! 😊'}],
+['bye|bb|bay bay|görüşürüz|hoşça kal|hoşçakal|kib|kendine iyi bak|güle güle|görüşərik|əlvida|goodbye|see you|see ya|cya',{tr:'Görüşürüz! 👋 Kendine iyi bak.',az:'Görüşərik! 👋 Özünə yaxşı bax.',en:'See you! 👋 Take care.'}],
+['tamam|tmm|okey|ok|okay|oldu|tamamdır|yaxşı|razıyam',{tr:'Tamamdır 👍',az:'Oldu 👍',en:'Okay 👍'}],
+['geçmiş olsun|keçmiş olsun|get well soon',{tr:'Teşekkür ederim 🙏 Allah herkese şifa versin.',az:'Sağ ol 🙏 Allah hamıya şəfa versin.',en:'Thank you 🙏 Wishing everyone good health.'}],
+['kolay gelsin|asan gəlsin',{tr:'Sana da kolay gelsin! 💪',az:'Sənə də asan gəlsin! 💪',en:'Good luck with your work! 💪'}],
+['afiyet olsun|nuş olsun|enjoy your meal',{tr:'Sana da afiyet olsun! 🍽️',az:'Nuş olsun! 🍽️',en:'Enjoy your meal! 🍽️'}],
+['maşallah|maşaallah|mashallah|məşəallah',{tr:'Maşallah! ✨',az:'Maşallah! ✨',en:'Mashallah! ✨'}],
+['inşallah|inşaallah|inshallah',{tr:'İnşallah 🤲',az:'İnşallah 🤲',en:'Inshallah 🤲'}],
+['allah razı olsun|allah razi olsun',{tr:'Amin 🤲 Sana da.',az:'Amin 🤲 Sənə də.',en:'Ameen 🤲 You too.'}],
+['hayırlı olsun|xeyirli olsun|congratulations|congrats|tebrikler|təbriklər|təbrik edirəm',{tr:'Teşekkürler, sağ ol! 🎉',az:'Sağ ol, çox sağ ol! 🎉',en:'Thank you so much! 🎉'}],
+['bayramın kutlu olsun|bayramınız kutlu olsun|iyi bayramlar|bayramın mübarək|bayramınız mübarək|bayram mübarək|eid mubarak|happy eid',{tr:'Bayramın kutlu olsun! 🎉 Nice bayramlara.',az:'Bayramın mübarək! 🎉 Neçə-neçə bayramlara.',en:'Eid Mubarak! 🎉'}],
+['doğum günün kutlu olsun|iyi ki doğdun|ad günün mübarək|ad günün mübarək olsun|happy birthday',{tr:'Doğum günün kutlu olsun! 🎂🎉',az:'Ad günün mübarək! 🎂🎉',en:'Happy birthday! 🎂🎉'}],
+['yeni yılın kutlu olsun|mutlu yıllar|yeni iliniz mübarək|happy new year',{tr:'Mutlu yıllar! 🎆',az:'Yeni iliniz mübarək! 🎆',en:'Happy New Year! 🎆'}],
+['başın sağ olsun|başınız sağ olsun|my condolences',{tr:'Sağ ol 🤍 Allah rahmet eylesin.',az:'Sağ ol 🤍 Allah rəhmət eləsin.',en:'Thank you 🤍'}],
+['çok yaşa|çox yaşa|bless you',{tr:'Sen de çok yaşa! 😄',az:'Sən də çox yaşa! 😄',en:'Thank you! 😄'}],
+['lol|xd|haha|hahaha|ahaha|kkk',{tr:'😄😄',az:'😄😄',en:'😄😄'}],
+['seni seviyorum|səni sevirəm|i love you|ily',{tr:'Çok tatlısın! 😊 Ben bir yapay zekayım ama seninle sohbet etmek güzel.',az:'Çox şirinsən! 😊 Mən süni intellektəm, amma səninlə söhbət xoşdur.',en:"That's sweet! 😊 I'm an AI, but chatting with you is great."}]];
+const KM=new Map();K.forEach((k,i)=>k[0].split('|').forEach(p=>KM.set(p,i)));
+const ABB={sa:'selamün aleyküm (selam)',as:'aleyküm selam (selamın cevabı)',slm:'selam',mrb:'merhaba',mrhb:'merhaba',nbr:'ne haber',nslsn:'nasılsın',tmm:'tamam',eyw:'eyvallah (sağ ol)',eyv:'eyvallah (sağ ol)','tşk':'teşekkürler','tşkr':'teşekkürler',kib:'kendine iyi bak',ig:'iyi geceler',gn:'günaydın ya da good night (İngilizce)',bb:'bye bye (görüşürüz)',bkz:'bakınız',vs:'vesaire',vb:'ve benzeri',yk:'yok',hd:'hadi',hdi:'hadi',knk:'kanka (yakın arkadaş)',kanka:'yakın arkadaş',aynen:'tamamen katılıyorum',valla:'vallahi (yemin ederim)',oha:'şaşkınlık ünlemi',reis:'lider ya da abi anlamında hitap',abi:'ağabey ya da saygılı hitap',rip:'huzur içinde yat',asap:'en kısa sürede',btw:'bu arada',omg:'aman Tanrım!',lol:'yüksek sesle gülmek',idk:'bilmiyorum',brb:'hemen dönerim',ty:'teşekkürler',np:'sorun değil',gg:'iyi oyundu',afk:'başında değilim',dm:'özel mesaj',xd:'kahkaha ifadesi',ok:'tamam'};
+const PR={tr:['Damlaya damlaya göl olur — Küçük birikimler zamanla büyür.','Sabreden derviş muradına ermiş — Sabırlı olan hedefine ulaşır.','Ağaç yaşken eğilir — Eğitim küçük yaşta daha kolaydır.','Bir elin nesi var, iki elin sesi var — Birlikte çalışmak daha güçlüdür.','Sakla samanı, gelir zamanı — Elindekini sakla, bir gün işe yarar.','Az söyle çok dinle — Çok konuşmak yerine dinlemek faydalıdır.','Ne ekersen onu biçersin — Yaptığının karşılığını alırsın.','Gülü seven dikenine katlanır — Sevdiğin şey için zorluğa katlanırsın.','Üzüm üzüme baka baka kararır — İnsan çevresinden etkilenir.','Rüzgâr eken fırtına biçer — Kötülük yapan sonunda zarar görür.','Bugünün işini yarına bırakma — İşleri ertelememek gerekir.','Dost acı söyler — Gerçek arkadaş doğruyu söyler.','Zahmetsiz rahmet olmaz — Çalışmadan karşılık beklenmez.','Atatürk: "Yurtta sulh, cihanda sulh."','Atatürk: "Hayatta en hakiki mürşit ilimdir, fendir."','Atatürk: "Ne mutlu Türküm diyene!"'],
+az:['Ağıl yaşda deyil, başdadır — Ağıllı olmaq yaşdan asılı deyil.','Bir əldən səs çıxmaz — Birlikdə iş görmək lazımdır.','Axırda gülən yaxşı gülər — Son nəticə vacibdir.','Yeddi ölç, bir biç — İşi düşünərək etmək lazımdır.','Su axar, çuxurunu tapar — Hər şey öz yerini tapır.'],
+en:['A friend in need is a friend indeed.','Actions speak louder than words.','Practice makes perfect.','Better late than never.',"Where there's a will, there's a way.",'The early bird catches the worm.']};
+const Q=[
+[/kimsin|adın ne|sən kimsən|adın nədir|who are you|your name/,{tr:'Ben senin yaptığın yapay zekayım! Türkçe, Azərbaycanca ve İngilizce konuşur, matematik çözer, kod yazar, 75 dilde kelime söylerim 😎',az:'Mən sənin yaratdığın süni intellektəm! Türkcə, Azərbaycanca və İngiliscə danışır, riyaziyyat həll edir, kod yazıram 😎',en:"I'm the AI you built! I speak Turkish, Azerbaijani and English, solve math, write code and say words in 75 languages 😎"}],
+[/şaka|fıkra|zarafat|lətifə|joke/,{tr:['Programcı neden gözlük takar? C# göremediği için 😄','Matematik kitabı neden üzgün? Çok problemi var 📘'],az:['Proqramçı niyə eynək taxır? C# görə bilmədiyi üçün 😄','Riyaziyyat kitabı niyə kədərlidir? Çox problemi var 📘'],en:["Why do programmers wear glasses? Because they can't C# 😄",'Why is the math book sad? It has too many problems 📘']}]];
+const FB={az:'Bunu hələ bilmirəm 😅 Mənə öyrədə bilərsən: "öğret: sual = cavab"',en:'I don\'t know that yet 😅 You can teach me: "öğret: question = answer"'};
+const SW={tr:/türkçe konuş|turkce konus|türkcə danış|türkçeye geç|speak turkish|dil[: ]\s*tr$/,az:/azerbaycanca konuş|azərbaycanca danış|azerbaycancaya geç|azeri konuş|speak azerbaijani|dil[: ]\s*az$/,en:/ingilizce konuş|ingiliscə danış|ingilizceye geç|speak english|english please|dil[: ]\s*en$/};
+const SWT={tr:'Tamam, Türkçe konuşuyorum 🇹🇷',az:'Yaxşı, Azərbaycanca danışıram 🇦🇿',en:'Okay, I will speak English 🇬🇧'};
+
+/* 75 DİLDE KELİMELER: dil|merhaba|teşekkürler|hoşça kal|seni seviyorum|günaydın */
+const D=`ingilizce|hello|thank you|goodbye|I love you|good morning
+almanca|hallo|danke|tschüss|ich liebe dich|guten Morgen
+fransızca|bonjour|merci|au revoir|je t'aime|bonjour
+ispanyolca|hola|gracias|adiós|te quiero|buenos días
+italyanca|ciao|grazie|arrivederci|ti amo|buongiorno
+portekizce|olá|obrigado|tchau|eu te amo|bom dia
+hollandaca|hallo|dank je|doei|ik hou van je|goedemorgen
+isveççe|hej|tack|hej då|jag älskar dig|god morgon
+norveççe|hei|takk|ha det|jeg elsker deg|god morgen
+danca|hej|tak|farvel|jeg elsker dig|godmorgen
+fince|hei|kiitos|näkemiin|rakastan sinua|hyvää huomenta
+izlandaca|halló|takk|bless|ég elska þig|góðan daginn
+lehçe|cześć|dziękuję|do widzenia|kocham cię|dzień dobry
+çekçe|ahoj|děkuji|na shledanou|miluji tě|dobré ráno
+slovakça|ahoj|ďakujem|dovidenia|ľúbim ťa|dobré ráno
+macarca|szia|köszönöm|viszlát|szeretlek|jó reggelt
+romence|salut|mulțumesc|la revedere|te iubesc|bună dimineața
+sırpça|zdravo|hvala|doviđenja|volim te|dobro jutro
+hırvatça|bok|hvala|doviđenja|volim te|dobro jutro
+boşnakça|zdravo|hvala|doviđenja|volim te|dobro jutro
+slovence|živjo|hvala|nasvidenje|ljubim te|dobro jutro
+arnavutça|përshëndetje|faleminderit|mirupafshim|të dua|mirëmëngjes
+litvanca|labas|ačiū|viso gero|myliu tave|labas rytas
+letonca|sveiki|paldies|uz redzēšanos|es tevi mīlu|labrīt
+estonca|tere|aitäh|nägemist|ma armastan sind|tere hommikust
+katalanca|hola|gràcies|adéu|t'estimo|bon dia
+baskça|kaixo|eskerrik asko|agur|maite zaitut|egun on
+galiçyaca|ola|grazas|adeus|quérote|bo día
+irlandaca|dia duit|go raibh maith agat|slán|tá grá agam duit|maidin mhaith
+galce|helo|diolch|hwyl fawr|dw i'n dy garu di|bore da
+maltaca|bonġu|grazzi|saħħa|inħobbok|bonġu
+latince|salve|gratias|vale|te amo|bonum mane
+esperanto|saluton|dankon|ĝis revido|mi amas vin|bonan matenon
+afrikaans|hallo|dankie|totsiens|ek is lief vir jou|goeie môre
+svahili|jambo|asante|kwaheri|nakupenda|habari za asubuhi
+zulu|sawubona|ngiyabonga|hamba kahle|ngiyakuthanda|sawubona
+hausa|sannu|na gode|sai an jima|ina son ka|ina kwana
+yoruba|pẹlẹ o|ẹ ṣé|ó dàbọ̀|mo nífẹ̀ẹ́ rẹ|ẹ káàárọ̀
+endonezce|halo|terima kasih|selamat tinggal|aku cinta kamu|selamat pagi
+malayca|helo|terima kasih|selamat tinggal|saya cinta awak|selamat pagi
+tagalog|kumusta|salamat|paalam|mahal kita|magandang umaga
+vietnamca|xin chào|cảm ơn|tạm biệt|anh yêu em / em yêu anh|chào buổi sáng
+tayca|สวัสดี (sawatdee)|khop khun|la kon|chan rak khun|arun sawat
+rusça|привет (privet)|spasibo|do svidaniya|ya tebya lyublyu|dobroye utro
+ukraynaca|привіт (pryvit)|dyakuyu|do pobachennya|ya tebe kokhayu|dobroho ranku
+bulgarca|здравей (zdravey)|blagodarya|dovizhdane|obicham te|dobro utro
+makedonca|здраво (zdravo)|blagodaram|doviduvanje|te sakam|dobro utro
+yunanca|γεια σου (yia sou)|efcharistó|adío|s'agapó|kaliméra
+gürcüce|გამარჯობა (gamarjoba)|madloba|nakhvamdis|miqvarkhar|dila mshvidobisa
+ermenice|Բարև (barev)|shnorhakalutyun|tsetesutyun|sirum em kez|bari luys
+arapça|مرحبا (marhaba)|shukran|ma'a salama|uhibbuk|sabah al-khayr
+farsça|سلام (salam)|mamnun|khodahafez|dustat daram|sobh bekheyr
+urduca|سلام (salam)|shukriya|khuda hafiz|mujhe tumse mohabbat hai|subah bakhair
+ibranice|שלום (shalom)|toda|lehitraot|ani ohev otkha|boker tov
+hintçe|नमस्ते (namaste)|dhanyavaad|alvida|main tumse pyaar karta hoon|suprabhat
+bengalce|নমস্কার (nomoskar)|dhonnobad|biday|ami tomake bhalobashi|shubho shokal
+tamilce|வணக்கம் (vanakkam)|nandri|poitu varen|naan unnai kaadhalikkiren|kaalai vanakkam
+telugu|నమస్కారం (namaskaram)|dhanyavaadalu|vellostanu|nenu ninnu premistunnanu|shubhodayam
+marathi|नमस्कार (namaskar)|dhanyavad|nirop|mi tujhyavar prem karto|suprabhat
+pencapça|ਸਤ ਸ੍ਰੀ ਅਕਾਲ (sat sri akal)|dhanvaad|alvida|main tenu pyar karda haan|shubh saver
+nepalce|नमस्ते (namaste)|dhanyabad|bida|ma timilai maya garchhu|shubha prabhat
+japonca|こんにちは (konnichiwa)|arigatō|sayōnara|aishiteru|ohayō
+korece|안녕하세요 (annyeonghaseyo)|gamsahamnida|annyeonghi gaseyo|saranghae|joeun achim
+çince|你好 (nǐ hǎo)|xièxie|zàijiàn|wǒ ài nǐ|zǎoshang hǎo
+moğolca|сайн уу (sain uu)|bayarlalaa|bayartai|bi chamd khairtai|öglöönii mend
+kazakça|сәлем (sälem)|rakhmet|sau bol|men seni jaqsy köremin|qayırlı tañ
+özbekçe|salom|rahmat|xayr|seni sevaman|xayrli tong
+türkmence|salam|sag boluň|hoş galyň|men seni söýýärin|ertiriňiz haýyrly bolsun
+kırgızca|салам (salam)|rakhmat|kosh bol|men seni süyöm|kuttuu tan
+tatarca|исәнмесез (isänmesez)|räxmät|sau bulıgız|min sine yaratam|xärle irtä
+azerbaycanca|salam|təşəkkür edirəm|əlvida|səni sevirəm|sabahın xeyir
+kürtçe|silav|spas|bi xatirê te|ez ji te hez dikim|beyanî baş
+haiti kreolü|bonjou|mèsi|orevwa|mwen renmen w|bonjou
+hawaice|aloha|mahalo|aloha|aloha au iā ʻoe|aloha kakahiaka
+maori|kia ora|ngā mihi|haere rā|aroha ahau ki a koe|ata mārie`.split('\n').map(l=>l.split('|'));
+const DM=D.map(r=>r[0]).sort((a,b)=>b.length-a.length);
+const FR=[/merhaba|selam/,/teşekkür|sağ ol/,/hoşça kal|görüşürüz|bay bay/,/seviyorum/,/günaydın|sabah/],FN=['merhaba','teşekkürler','hoşça kal','seni seviyorum','günaydın'];
+function dilSoz(t){
+if(/^(diller|dil listesi|hangi dilleri biliyorsun|kaç dil biliyorsun)/.test(t))return{t:'🌍 '+D.length+' dilde kelime söyleyebilirim:\n'+D.map(r=>cap(r[0])).join(', ')+'\n\nÖrnek: "japonca merhaba" ya da "arapça seni seviyorum"'};
+const ad=DM.find(n=>new RegExp('(?<![a-zçğıöşü])'+n).test(t)),fi=FR.findIndex(r=>r.test(t));
+if(ad){const r=D.find(x=>x[0]===ad);return{t:fi>=0?cap(ad)+' — '+FN[fi]+': '+r[fi+1]:cap(ad)+':\n'+FN.map((n,i)=>n+': '+r[i+1]).join('\n')}}
+if(fi>=0&&/dilde|dillerde|farklı dil|her dilde/.test(t)){const s=[...D].sort(()=>Math.random()-.5).slice(0,10);return{t:FN[fi]+' — 10 dilde:\n'+s.map(r=>cap(r[0])+': '+r[fi+1]).join('\n')}}
+return null}
+
+/* BAĞLANTI */
+function gelen(text){const[a,b]=nk(text);let m;
+for(const k in SW)if(SW[k].test(a)){S.dil=k;save();dilChips();uid();return{t:SWT[k]}}
+if(/^(dili değiştir|dil seç|change language|dil dəyiş)/.test(a))return{t:'Ayarlar → Dil bölümünden seçebilir ya da "ingilizce konuş", "azerbaycanca konuş", "türkçe konuş" yazabilirsin 🌐'};
+const i=KM.has(a)?KM.get(a):KM.has(b)?KM.get(b):/^sa \S+$/.test(a)?0:-1;if(i>=0)return{t:K[i][1][dl()]};
+m=a.match(/^(.+?) (?:ne demek|nedir|anlamı ne|ne anlama gelir|nə deməkdir)$/)||b.match(/^what does (.+) mean$/);
+if(m&&ABB[m[1]])return{t:'"'+m[1]+'" = '+ABB[m[1]]};
+if(/atasözü|atalar sözü|atalar sözləri|özlü söz|bir söz söyle/.test(a)||/proverb/.test(b))return{t:pick(PR[dl()])};
+for(const[re,o]of Q)if(re.test(a)||re.test(b)){const v=o[dl()];return{t:Array.isArray(v)?pick(v):v}}
+return dilSoz(a)}
+const _r2=reply;
+reply=function(text){
+if(!G){const t=lc(text).trim();if(t.charAt(0)!=='/'&&!kufur(t)&&!S.learn.some(x=>t.includes(x[0]))){const x=gelen(text);if(x)return x}}
+const r=_r2(text);
+if(typeof r==='string'&&dl()!=='tr'&&/^(Bunu bilmiyorum|Henüz öğrenmedim)/.test(r))return{t:FB[dl()]};
+return r};
+dilChips();uid();
+})();
+</script>
