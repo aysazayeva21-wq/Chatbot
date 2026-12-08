@@ -1,4 +1,32 @@
-<!DOCTYPE html>
+<!DOCTYPE html><script>
+window.addEventListener('load',function(){
+const ULTRA={bas:'2026-12-08',bit:'2026-12-15',saat:24};
+FY[1]=200;FY[2]=500;FY[3]=1000;
+const bas=new Date(ULTRA.bas+'T00:00:00'),bit=new Date(ULTRA.bit+'T23:59:59');
+function tu(m){const d=document.createElement('div');d.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:90;font-size:14px;max-width:90%;text-align:center';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+const aktif=()=>!!(S.dn&&Date.now()<S.dn.bit);
+function kalan(){const ms=Math.max(0,S.dn.bit-Date.now());return Math.floor(ms/36e5)+' sa '+Math.floor(ms%36e5/6e4)+' dk'}
+const bar=document.createElement('div');bar.style.cssText='display:none;text-align:center;font-size:13px;font-weight:600;padding:5px;background:var(--ub);color:var(--ac)';
+document.querySelector('.app header').after(bar);
+function barYaz(){if(aktif()){bar.style.display='block';bar.textContent='🚀 Ultra Pro günü: '+kalan()+' kaldı'}else bar.style.display='none'}
+function basla(){S.dn={bit:Date.now()+ULTRA.saat*36e5,asil:[...S.acik],mod:S.mode};S.acik=[1,1,1,1];S.mode=3;S.evU=1;save();ciz();barYaz();tu('🚀 Herkese 1 günlük Ultra Pro! Tüm özellikler açık.')}
+function bitir(){const d=S.dn;S.acik=d.asil;S.mode=d.mod;while(S.mode>0&&!S.acik[S.mode])S.mode--;S.dn=null;save();ciz();barYaz();tu('⏰ Ultra Pro günü bitti. Ultra Pro herkesten gitti.')}
+function kontrol(){if(S.dn&&Date.now()>=S.dn.bit){bitir();return}barYaz()}
+function kart(){const k=$('evsc');if(!k)return;
+[...k.querySelectorAll('div')].forEach(d=>{if(!d.querySelector('div')&&d.textContent.includes('Büyük Güncelleme Etkinliği'))d.remove()});
+const n=new Date();let s;
+if(aktif())s='✅ Aktif! Bitmesine '+kalan()+' var.';
+else if(S.evU)s='Bitti 😢 Herkes için sadece 1 günlüktü.';
+else if(n<bas)s='Başlangıç: '+ULTRA.bas;
+else if(n>bit)s='Etkinlik sona erdi.';
+else s='<button class="chip sel" id="ulb">🚀 Şimdi başlat</button>';
+k.insertAdjacentHTML('afterbegin','<div class="rw ukart"><label>🚀 Herkese 1 Günlük Ultra Pro</label>Herkese bedava, tüm özellikler açık ('+ULTRA.saat+' saat). Süre bitince Ultra Pro herkesten gider. Normal fiyatı 1000 💎.<div style="margin-top:8px">'+s+'</div></div>');
+const b=$('ulb');if(b)b.onclick=()=>{basla();kp('evs')}}
+const k0=$('evsc');if(k0)new MutationObserver(()=>{const k=$('evsc');if(k&&!k.querySelector('.ukart'))kart()}).observe(k0,{childList:true});
+kontrol();setInterval(kontrol,30000);
+setTimeout(()=>{const n=new Date();if(!S.evU&&!S.dn&&n>=bas&&n<=bit)basla()},5800);
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
 const LIDER='';
