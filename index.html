@@ -1,4 +1,136 @@
 <!DOCTYPE html>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+const LIDER='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gn=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const st=document.createElement('style');st.textContent=`
+#sgb{padding:6px 11px;border-radius:16px;font-weight:700;font-size:15px;background:var(--ub)}
+#sgb.buz{background:#dff2ff;color:#0a4a73}
+.tz{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translate(-50%,-30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:80;font-size:14px;transition:.3s;max-width:90%;text-align:center}
+.tz.go{opacity:1;transform:translate(-50%,0)}
+#sp{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s,transform .6s}
+#sp.go{opacity:0;transform:scale(1.06)}
+.po{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--ac),#9be8d3,var(--ac));display:flex;align-items:center;justify-content:center;animation:psp 3s linear infinite;box-shadow:0 0 36px -6px var(--ac)}
+.po::after{content:'💬';font-size:40px;animation:psp 3s linear infinite reverse}
+@keyframes psp{to{transform:rotate(360deg)}}
+@keyframes pup{from{opacity:0;transform:translateY(14px)}}
+@keyframes pfl{to{width:100%}}
+.pt{font-size:30px;font-weight:700;animation:pup .8s .2s both}
+.ps{color:var(--mu);animation:pup .8s .5s both}
+.pb2{width:170px;height:4px;border-radius:4px;background:var(--ub);overflow:hidden}
+.pb2 i{display:block;height:100%;width:0;background:var(--ac);animation:pfl 2.2s ease-out forwards}
+.pk{margin-top:8px;text-align:center;padding:0 24px;animation:pup .8s .9s both}
+.pk small{display:block;color:var(--mu);margin-top:6px}`;
+document.head.appendChild(st);
+function tz(m){const d=document.createElement('div');d.className='tz';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.classList.add('go'),30);setTimeout(()=>d.remove(),3600)}
+function mk(id){const s=document.createElement('div');s.className='sh';s.id=id;s.innerHTML='<div class="cd" id="'+id+'c"></div>';document.body.appendChild(s);s.onclick=e=>{if(e.target===s)kp(id)}}
+['sgs','lds','evs','ozs'].forEach(mk);
+
+/* SERİ DURUMU */
+if(!S.sr){const g=S.sg&&S.sg.son?gn(new Date(S.sg.son)):0;S.sr={n:S.sg?S.sg.n||0:0,son:isNaN(g)?0:g,en:S.sg?S.sg.n||0:0,g:[]}}
+S.evAl=S.evAl||{};
+function sd(){const s=S.sr,f=gn()-s.son;return !s.son?'yok':f<=0?'aktif':f===1?'bekle':f===2?'buz':'bitti'}
+function sn(){const d=sd();return d==='bitti'||d==='yok'?0:S.sr.n}
+function sgChip(){const d=sd(),b=$('sgb');b.className=d==='buz'?'buz':'';b.textContent=(d==='buz'?'🧊 ':'🔥 ')+sn()}
+ciz=function(){$('mb').innerHTML=ISIM[S.mode]+' <small>▾ 💎 '+S.kredi+'</small>';sgChip()};
+const hr=document.createElement('div');hr.style.cssText='display:flex;align-items:center;gap:2px';
+const sg=document.createElement('button');sg.id='sgb';sg.onclick=()=>sgSheet();
+$('yeni2').before(hr);hr.append(sg,$('yeni2'));
+function sgYaz(){const s=S.sr,f=gn()-s.son;if(s.son&&f<=0)return;let m='';
+if(s.son&&f===1)s.n++;else if(s.son&&f===2){s.n++;m='🧊 Serin çözüldü!'}else{if(s.son&&s.n>1)m='Seri bitmişti, yeniden başladı 💪';s.n=1}
+s.son=gn();s.en=Math.max(s.en||0,s.n);s.g=(s.g||[]).concat(s.son).slice(-14);const o=Math.min(s.n*2,20);S.kredi+=o;save();ciz();tz((m?m+' ':'')+'🔥 '+s.n+'. gün! +'+o+' 💎');lider();swMsg()}
+const _g=gonder;
+gonder=function(t,cb){if(t&&t.trim()&&!(S.ban&&Date.now()<S.ban)){const c=cur();if(!(c&&c.k))sgYaz()}_g(t,cb)};
+document.addEventListener('visibilitychange',()=>sgChip());
+
+/* SERİ PENCERESİ */
+function sgSheet(){const d=sd(),s=S.sr;
+const dur={aktif:'Bugün yazdın, seri güvende! ✅',bekle:'Bugün henüz yazmadın. Yazmazsan seri buzlaşır 🧊',buz:'Serin buzlaştı 🧊 Bugün yaz, çözülsün! Yazmazsan seri biter.',bitti:'Serin bitti 😢 Bugün yaz, yeniden başla!',yok:'Henüz serin yok. Bir mesaj yaz, başlasın!'}[d];
+let h='<h2>'+(d==='buz'?'🧊':'🔥')+' Serin: '+sn()+' gün</h2><div class="rw">'+dur+'</div><div class="rw"><label>Son 7 gün</label><div style="display:flex;gap:6px">';
+for(let i=6;i>=0;i--){const v=(s.g||[]).includes(gn()-i);h+='<span style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(v?'var(--ac)':'var(--ub)')+';color:'+(v?'#fff':'var(--mu)')+'">'+(v?'✓':'·')+'</span>'}
+h+='</div></div><div class="rw">En uzun serin: '+(s.en||0)+' gün</div><div class="rw"><button class="chip" id="sb1">🔔 Bildirimleri aç</button> <button class="chip" id="sb2">🏅 Sıralama</button></div><div class="rw"><button class="chip sel" id="sb3">Tamam</button></div>';
+$('sgsc').innerHTML=h;$('sb1').onclick=bizn;$('sb2').onclick=()=>{kp('sgs');lsheet()};$('sb3').onclick=()=>kp('sgs');ag('sgs')}
+
+/* BİLDİRİMLER */
+async function bizn(){if(!('Notification' in window)){tz('Bu tarayıcı bildirimi desteklemiyor');return}
+const p=await Notification.requestPermission();tz(p==='granted'?'🔔 Bildirimler açık':'Bildirim izni verilmedi');
+if(p==='granted'){bildir('Chatbot','Bildirimler açıldı 🎉');try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('ozledi',{minInterval:12*36e5})}catch(_){}}}
+async function bildir(b,m){try{const r=await navigator.serviceWorker.getRegistration();if(r&&Notification.permission==='granted'){r.showNotification(b,{body:m,icon:'icon.png',tag:'cb'});return}}catch(_){}tz(b+' — '+m)}
+function swMsg(){try{navigator.serviceWorker.getRegistration().then(r=>r&&r.active&&r.active.postMessage({son:Date.now()}))}catch(_){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(swMsg).catch(()=>{});
+
+/* SIRALAMA */
+async function lider(){if(!LIDER||!S.set.isim)return;S.uid=S.uid||Math.random().toString(36).slice(2,10);
+try{await fetch(LIDER+'/lider/'+S.uid+'.json',{method:'PUT',body:JSON.stringify({ad:S.set.isim.slice(0,16),n:S.sr.n,son:S.sr.son,en:S.sr.en||0})})}catch(_){}}
+async function lsheet(){$('ldsc').innerHTML='<h2>🏅 Seri sıralaması</h2><div class="rw" id="ldl">Yükleniyor…</div><div class="rw"><label>Takma adın</label><input type="text" id="ldn" maxlength="16" placeholder="Sıralamada görünecek ad"><br><br><button class="chip sel" id="ldk">Kaydet</button></div><div class="rw"><button class="chip sel" id="ldt">Tamam</button></div>';ag('lds');
+$('ldn').value=S.set.isim||'';$('ldt').onclick=()=>kp('lds');
+$('ldk').onclick=()=>{const v=$('ldn').value.trim();if(v.length<2){tz('En az 2 harf yaz');return}S.set.isim=v;save();lider().then(lsheet)};
+const L=$('ldl');
+if(!LIDER){L.innerHTML='Sıralama için sunucu bağlı değil. (Yönetici: kodun başındaki LIDER satırını doldur.)<br><br>Senin serin: 🔥 '+sn()+' gün';return}
+try{await lider();const d=(await(await fetch(LIDER+'/lider.json')).json())||{},bg=gn();
+const a=Object.entries(d).filter(([k,v])=>v&&typeof v==='object'&&v.son).map(([k,v])=>({k,ad:v.ad||'?',n:bg-v.son<=2?v.n:0,f:bg-v.son===2})).filter(x=>x.n>0).sort((x,y)=>y.n-x.n).slice(0,20);
+L.innerHTML=a.length?a.map((x,i)=>'<div style="padding:6px 0'+(x.k===S.uid?';font-weight:700;color:var(--ac)':'')+'">'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+esc(x.ad)+' — '+(x.f?'🧊 ':'🔥 ')+x.n+'</div>').join(''):'Henüz kimse yok. İlk sen ol!'}
+catch(_){L.textContent='Sıralama yüklenemedi. İnterneti kontrol et.'}}
+
+/* ETKİNLİKLER */
+const EV=[
+{id:'buyuk',ad:'Büyük Güncelleme Etkinliği',e:'🎉',a:'2026-12-08',b:'2026-12-20',el:200},
+{id:'yb',ad:'Yılbaşı',e:'🎆',a:'12-31',b:'01-02',el:100},
+{id:'n23',ad:'23 Nisan',e:'🇹🇷',a:'04-23',b:'04-23',el:50},
+{id:'m19',ad:'19 Mayıs',e:'🇹🇷',a:'05-19',b:'05-19',el:50},
+{id:'m28',ad:'28 May (Azərbaycan Müstəqillik Günü)',e:'🇦🇿',a:'05-28',b:'05-28',el:50},
+{id:'a30',ad:'30 Ağustos Zafer Bayramı',e:'🇹🇷',a:'08-30',b:'08-30',el:50},
+{id:'o18',ad:'18 Oktyabr (Azərbaycan Müstəqillik Günü)',e:'🇦🇿',a:'10-18',b:'10-18',el:50},
+{id:'o29',ad:'Cumhuriyet Bayramı',e:'🇹🇷',a:'10-29',b:'10-29',el:100},
+{id:'n9',ad:'9 Noyabr (Bayraq Günü)',e:'🇦🇿',a:'11-09',b:'11-09',el:50}];
+function evAktif(){const n=new Date(),Y=n.getFullYear(),L=[];
+EV.forEach(e=>{const R=[];
+if(e.a.length>5){const[y,m,d]=e.a.split('-').map(Number),[y2,m2,d2]=e.b.split('-').map(Number);R.push([new Date(y,m-1,d),new Date(y2,m2-1,d2+1)])}
+else{const[am,ad]=e.a.split('-').map(Number),[bm,bd]=e.b.split('-').map(Number);for(const y of[Y-1,Y,Y+1])R.push([new Date(y,am-1,ad),new Date(bm<am?y+1:y,bm-1,bd+1)])}
+R.forEach(([s,t])=>{if(t>n)L.push({e,s,t,id:e.id+s.getFullYear(),on:s<=n})})});
+return L.sort((x,y)=>x.s-y.s)}
+function evSheet(){const L=evAktif(),on=L.filter(x=>x.on),up=[];L.filter(x=>!x.on).forEach(x=>{if(!up.some(u=>u.e===x.e))up.push(x)});
+let h='<h2>🎁 Etkinlikler</h2><div class="rw"><label>Şu an</label>'+(on.length?on.map(x=>'<div style="margin-bottom:10px">'+x.e.e+' <b>'+x.e.ad+'</b> · '+x.e.el+' 💎 bedava '+(S.evAl[x.id]?'✅ alındı':'<button class="chip sel" data-id="'+x.id+'" data-el="'+x.e.el+'">Al</button>')+'</div>').join(''):'Şu an etkinlik yok.')+'</div>';
+h+='<div class="rw"><label>Yaklaşan</label>'+up.slice(0,4).map(x=>'<div>'+x.e.e+' '+x.e.ad+' · '+Math.max(1,Math.ceil((x.s-new Date())/864e5))+' gün sonra · '+x.e.el+' 💎</div>').join('')+'</div><div class="rw"><button class="chip sel" id="evk">Tamam</button></div>';
+$('evsc').innerHTML=h;$('evk').onclick=()=>kp('evs');
+$('evsc').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{S.evAl[b.dataset.id]=1;S.kredi+=+b.dataset.el;save();ciz();tz('🎁 +'+b.dataset.el+' 💎');evSheet()});ag('evs')}
+
+/* ÖZLEDİM */
+function ozle(){if(!S.sr.son)return;const f=gn()-S.sr.son;if(f<1)return;
+if(f===1){tz('🔥 Bugün de yaz, serin '+(S.sr.n+1)+' gün olsun!');return}
+$('ozsc').innerHTML='<h2>🥺 Chatbot seni özledi!</h2><div class="rw">'+(f===2?'Serin buzlaştı 🧊 ('+S.sr.n+' gün). Bugün bir mesaj yaz, çözülsün!':f+' gündür yoktun. Serin bitti 😢 Ama yeniden başlayabilirsin!')+'</div><div class="rw"><button class="chip sel" id="ozk">Yazmaya başla</button></div>';
+$('ozk').onclick=()=>{kp('ozs');$('q').focus()};ag('ozs')}
+
+/* ALT MENÜ */
+const df=document.querySelector('.df');
+[['🔥 Seri',sgSheet],['🏅 Sıralama',lsheet],['🎁 Etkinlikler',evSheet]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{dr(false);f()};df.appendChild(b)});
+
+/* TEMA PAKETLERİ */
+const TP={'Varsayılan':null,
+'Okyanus':{'--bg':'#f4faff','--ub':'#e3f1fb','--ln':'#cfe3f2','--ink':'#0b2233','--mu':'#587084','--ac':'#2563eb'},
+'Orman':{'--bg':'#f5faf5','--ub':'#e4f1e4','--ln':'#d0e3d0','--ink':'#10200f','--mu':'#5a7258','--ac':'#16a34a'},
+'Gün batımı':{'--bg':'#fff8f3','--ub':'#fdeadd','--ln':'#f3d6c2','--ink':'#2a1508','--mu':'#8a6a55','--ac':'#f97316'},
+'Pembe':{'--bg':'#fff7fb','--ub':'#fde7f1','--ln':'#f6cfe2','--ink':'#2a0f1c','--mu':'#8a5a70','--ac':'#ec4899'},
+'Gece mavisi':{'--bg':'#0f172a','--ub':'#1e293b','--ln':'#334155','--ink':'#e2e8f0','--mu':'#94a3b8','--ac':'#38bdf8'},
+'AMOLED':{'--bg':'#000000','--ub':'#161616','--ln':'#2a2a2a','--ink':'#ffffff','--mu':'#a0a0a0','--ac':'#10a37f'}},DK=['Gece mavisi','AMOLED'],TV=['--bg','--ub','--ln','--ink','--mu','--ac'];
+function tpUygula(){const k=S.set.tp,p=TP[k];TV.forEach(v=>{if(v!=='--ac')R.style.removeProperty(v)});
+if(p){TV.forEach(v=>R.style.setProperty(v,p[v]));R.dataset.t=DK.includes(k)?'dark':'light';document.querySelector('meta[name=theme-color]').content=p['--bg']}}
+const _tm=tema;tema=function(){_tm();tpUygula()};
+const rows=$('ss').querySelectorAll('.rw'),tr=document.createElement('div');tr.className='rw';tr.innerHTML='<label>🎨 Tema paketi</label><div class="chips" id="s_tp"></div>';rows[rows.length-1].before(tr);
+function tpChips(){const c=$('s_tp');c.innerHTML='';Object.keys(TP).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip'+((S.set.tp||'Varsayılan')===k?' sel':'');b.textContent=k;b.onclick=()=>{S.set.tp=k;save();tema();tpChips()};c.appendChild(b)})}
+const _ay=ayar;ayar=function(){_ay();tpChips()};
+
+/* AÇILIŞ EKRANI */
+const sp=document.createElement('div');sp.id='sp';const tips=['İpucu: "sa" yaz, selam alırsın 🤲','İpucu: "japonca merhaba" dene 🌍','İpucu: Her gün yaz, serin büyüsün 🔥','İpucu: "matematik sorusu sor" 🧮','İpucu: Etkinliklerden bedava 💎 kazan 🎁'];
+tema();ciz();
+sp.innerHTML='<div class="po"></div><div class="pt">Chatbot</div><div class="ps">Senin yapay zekan</div><div class="pb2"><i></i></div><div class="pk">'+(sn()>0?'🔥 '+sn()+' günlük serin seni bekliyor':'Bugün yazarak serini başlat')+'<small>'+tips[Math.floor(Math.random()*tips.length)]+'</small></div>';
+if($('intro'))$('intro').style.display='none';document.body.appendChild(sp);
+setTimeout(()=>{sp.classList.add('go');setTimeout(()=>sp.remove(),650)},2400);
+setTimeout(ozle,3200);
+setTimeout(()=>{const a=evAktif().filter(x=>x.on&&!S.evAl[x.id]);if(a.length)tz('🎁 Etkinlik: '+a[0].e.ad+' — '+a[0].e.el+' 💎 bedava! ☰ → Etkinlikler')},4800);
+});
+	</script><!DOCTYPE html>
 <html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chatbot</title>
