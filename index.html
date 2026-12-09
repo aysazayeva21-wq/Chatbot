@@ -1,4 +1,98 @@
-<!DOCTYPE html><script>
+<!DOCTYPE html><script><script>
+window.addEventListener('load',function(){
+const gn2=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)},bug=()=>new Date().toDateString();
+function tu(m){const d=document.createElement('div');d.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;z-index:90;font-size:14px;max-width:90%;text-align:center';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+const css=document.createElement('style');css.textContent='#sgb.t10{background:linear-gradient(90deg,#7c3aed,#ec4899)!important;color:#fff}#sgb.t30{background:linear-gradient(90deg,#f59e0b,#fde047)!important;color:#3a2600}.mk{position:relative;width:130px;height:130px;margin:6px auto 16px;font-size:68px;text-align:center;line-height:130px}.mk span{position:absolute;line-height:1}.mb{left:0;right:0;top:30px}.mh{top:-10px;left:50%;transform:translateX(-50%);font-size:44px}.my{top:44px;left:50%;transform:translateX(-50%);font-size:40px}.mn{bottom:2px;left:50%;transform:translateX(-50%);font-size:34px}.ms{right:-18px;bottom:10px;font-size:34px}';document.head.appendChild(css);
+S.kos=S.kos||{hat:'',yuz:'',boyun:'',yan:''};S.ab=S.ab||{kor:0,yag:'',fal:''};
+const en=()=>S.sr?S.sr.en||0:0;
+
+/* SÖZLER */
+const AS=['Damlaya damlaya göl olur.','Sabrın sonu selamettir.','Ağaç yaşken eğilir.','Bir elin nesi var, iki elin sesi var.','Ne ekersen onu biçersin.','Gülü seven dikenine katlanır.','Rüzgâr eken fırtına biçer.','Bugünün işini yarına bırakma.','Zahmetsiz rahmet olmaz.','Akıllı düşman, akılsız dostan iyidir.','Aç ayı oynamaz.','Bir fincan kahvenin kırk yıl hatırı vardır.','Bin düşün bir söyle.','Çok yaşayan bilmez, çok gezen bilir.','Dost kara günde belli olur.','El elin eşeğini türkü çağırarak arar.','İyilik yap denize at, balık bilmezse Halik bilir.','Kalem kılıçtan keskindir.','Lafla peynir gemisi yürümez.','Sakla samanı, gelir zamanı.','Sütten ağzı yanan yoğurdu üfleyerek yer.','Sözün gümüşse sükût altındır.','Tatlı dil yılanı deliğinden çıkarır.','Üzüm üzüme baka baka kararır.','Vakit nakittir.','Yalancının mumu yatsıya kadar yanar.','Yuvarlanan taş yosun tutmaz.','Ayağını yorganına göre uzat.','Birlikten kuvvet doğar.','Su akar, yolunu bulur.','Her yiğidin bir yoğurt yiyişi vardır.','Ağlamayan çocuğa meme vermezler.','Misafir umduğunu değil bulduğunu yer.','Ak akçe kara gün içindir.','Gönül ferman dinlemez.','Düşenin dostu olmaz.','Taşıma su ile değirmen dönmez.','Ummadık taş baş yarar.'];
+const AT=['Atatürk: "Yurtta sulh, cihanda sulh."','Atatürk: "Ne mutlu Türküm diyene!"','Atatürk: "Egemenlik kayıtsız şartsız milletindir."','Atatürk: "Hayatta en hakiki mürşit ilimdir, fendir."'];
+const SU=['Başarı','Sabır','Cesaret','Bilgi','Umut','Emek','Dostluk','Merak','Hayal','Disiplin','Sevgi','Kitap','Gülümseme','Çalışkanlık','Saygı','Dürüstlük','Azim','Sevinç','Yaratıcılık','Nezaket'];
+const CO=['küçük adımlarla','her gün biraz daha','pes etmeyenle','inanarak','birlikte','paylaşıldıkça','denedikçe','öğrendikçe'];
+const FE=['büyür.','güçlenir.','yol açar.','insanı yükseltir.','hayatı güzelleştirir.','kapıları açar.'];
+const AF=['Ben yapabilirim.','Her gün biraz daha iyiyim.','Denemekten korkmuyorum.','Hatalarımdan öğreniyorum.','Bugün harika bir gün olacak.','Hedeflerime adım adım yaklaşıyorum.','Kendime güveniyorum.','Zor işler beni güçlendirir.','Pes etmem.','Ben değerliyim.'];
+const WH=['Her sabah','Bugün','Sınavdan önce','Zor anlarda'];
+const FAL=['Bugün küçük bir güzellik seni bulacak 🌟','Yeni bir fırsat kapıda, hazır ol 🚪','Bir arkadaşından güzel haber gelecek 💌','Sabrın karşılığını yakında alacaksın 🌱','Bugün şanslı sayın 7 🍀','Yaptığın iş sandığından çok beğenilecek 👏','Merak ettiğin şeyi bugün öğreneceksin 🔎','Yakında güzel bir yolculuk var ✈️','Bir hayalin bir adım daha yaklaştı 🌈','Bugün kendine iyi davran, hak ettin 💛'];
+const uret=()=>pick(SU)+', '+pick(CO)+' '+pick(FE);
+const TOP=AS.length+AT.length+SU.length*CO.length*FE.length+WH.length*AF.length;
+function soz(t){
+if(/günün sözü/.test(t)){const a=AS.concat(AT);return{t:'📅 Günün sözü:\n'+a[gn2()%a.length]}}
+if(/atasözü|atalar sözü/.test(t))return{t:'📜 '+pick(AS)};
+if(/kaç söz|söz sayısı|kaç tane söz/.test(t))return{t:'Elle yazılmış '+(AS.length+AT.length)+' söz biliyorum, üretilen kombinasyonlarla toplam '+TOP.toLocaleString('tr-TR')+' farklı söz söyleyebilirim 📚'};
+if(/özlü söz|bana söz|bir söz söyle|söz söyle|motivasyon|moral ver/.test(t)){const r=Math.random();return{t:r<.3?'📜 '+pick(AS):r<.4?'🇹🇷 '+pick(AT):r<.55?'🗣️ '+pick(WH)+' kendine söyle: "'+pick(AF)+'"':'💡 '+uret()}}
+return null}
+
+/* GÜÇLÜ MATEMATİK */
+const nm=s=>parseFloat(s.replace(',','.')),rd=v=>Math.round(v*1e10)/1e10,F=v=>rd(v).toLocaleString('tr-TR',{maximumFractionDigits:10}),rad=d=>d*Math.PI/180;
+function pol(s){const o={};(s.match(/[+-]?[^+-]+/g)||[]).forEach(p=>{const m=p.match(/^([+-]?)(\d*\.?\d*)(x(?:\^(\d+))?)?$/);if(!m)throw 0;const c=(m[2]===''?(m[3]?1:0):+m[2])*(m[1]==='-'?-1:1),e=m[3]?(m[4]?+m[4]:1):0;o[e]=(o[e]||0)+c});return o}
+const ps=o=>{const k=Object.keys(o).map(Number).filter(e=>Math.abs(o[e])>1e-12).sort((a,b)=>b-a);return k.length?k.map(e=>{const c=o[e],a=Math.abs(c);return(c<0?'- ':'+ ')+((a===1&&e)?'':F(a))+(e?'x'+(e>1?'^'+e:''):'')}).join(' ').replace(/^\+ /,''):'0'};
+const nCk=(n,k)=>{if(k>n)return 0n;k=Math.min(k,n-k);let r=1n;for(let i=1;i<=k;i++)r=r*BigInt(n-k+i)/BigInt(i);return r};
+function mat2(t){let m;const a=(t.match(/-?\d+(?:[.,]\d+)?/g)||[]).map(nm),ints=(t.match(/\d+/g)||[]).map(Number);
+try{
+if(/türev|integral/.test(t)){const s=(t.replace(/türev\w*|integral\w*|f\(x\)|hesapla|bul|nedir|[:=]/g,'').match(/[0-9x^+\-.,\s]+/g)||[]).sort((x,y)=>y.length-x.length)[0];
+if(s&&/x/.test(s)){const o=pol(s.replace(/\s/g,'').replace(/,/g,'.')),r={};
+if(/türev/.test(t)){for(const e of Object.keys(o).map(Number))if(e>0)r[e-1]=(r[e-1]||0)+o[e]*e;return{t:'Türev: '+ps(r)}}
+for(const e of Object.keys(o).map(Number))r[e+1]=o[e]/(e+1);return{t:'İntegral: '+ps(r)+' + C'}}}
+if(m=t.match(/(?<![a-zçğıöşü])(sin|cos|tan|cot)(?:inüs|ünüs|üs|us|jant|ant|ent|ürü)?\s*\(?\s*(-?\d+(?:[.,]\d+)?)/)){const d=nm(m[2]),x=rad(d);let r=m[1]==='sin'?Math.sin(x):m[1]==='cos'?Math.cos(x):m[1]==='tan'?Math.tan(x):1/Math.tan(x);
+if(!isFinite(r)||Math.abs(r)>1e12)return{t:m[1]+'('+m[2]+'°) tanımsız'};if(Math.abs(r)<1e-12)r=0;return{t:'Sonuç: '+m[1]+'('+m[2]+'°) = '+F(r)}}
+if(m=t.match(/(?<![a-zçğıöşü])(ln|log)(\d*)\s*\(?\s*(\d+(?:[.,]\d+)?)/)){const x=nm(m[3]);if(x<=0)return{t:'Logaritma için pozitif sayı gerek'};
+if(m[1]==='ln')return{t:'Sonuç: ln('+m[3]+') = '+F(Math.log(x))};const b=m[2]?+m[2]:10;if(b<=1)return{t:'Taban 1\'den büyük olmalı'};return{t:'Sonuç: log'+m[2]+'('+m[3]+') = '+F(Math.log(x)/Math.log(b))}}
+if(m=t.match(/mutlak değer\w*\s*\(?\s*(-?\d+(?:[.,]\d+)?)/))return{t:'Sonuç: |'+m[1]+'| = '+F(Math.abs(nm(m[1])))};
+if(/kombinasyon|permütasyon/.test(t)&&ints.length>=2&&ints[0]<=1000){const[n,k]=ints;if(k>n)return{t:'Alt sayı üst sayıdan büyük olamaz'};
+if(/kombinasyon/.test(t))return{t:'C('+n+','+k+') = '+nCk(n,k).toLocaleString('tr-TR')};let r=1n;for(let i=0;i<k;i++)r*=BigInt(n-i);return{t:'P('+n+','+k+') = '+r.toLocaleString('tr-TR')}}
+if(/ortalama|medyan|standart sapma/.test(t)&&a.length>=2){const s=[...a].sort((x,y)=>x-y),n=s.length,sum=a.reduce((x,y)=>x+y,0),mn=sum/n,md=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2,sd=Math.sqrt(a.reduce((x,y)=>x+(y-mn)**2,0)/n);
+return{t:'📊 '+n+' sayı\nToplam: '+F(sum)+'\nOrtalama: '+F(mn)+'\nMedyan: '+F(md)+'\nEn küçük: '+F(s[0])+' · En büyük: '+F(s[n-1])+'\nStandart sapma: '+F(sd)}}
+if(/bölen/.test(t)&&ints.length&&ints[0]>0&&ints[0]<=1e9){const n=ints[0],d=[];for(let i=1;i*i<=n;i++)if(n%i===0){d.push(i);if(i*i!==n)d.push(n/i)}d.sort((x,y)=>x-y);return{t:n+' sayısının '+d.length+' böleni var:\n'+d.slice(0,40).join(', ')+(d.length>40?' …':'')}}
+if(m=t.match(/fibonacci\w*\s*(\d+)/)){const n=+m[1];if(n>90)return{t:'En fazla 90 yazabilirsin'};let x=0n,y=1n,L=[];for(let i=0;i<n;i++){L.push(x);[x,y]=[y,x+y]}
+return{t:/dizi|listele/.test(t)?'İlk '+n+' terim: '+L.join(', '):n+'. Fibonacci sayısı: '+x.toLocaleString('tr-TR')}}
+if(/onluk|desimal/.test(t)&&/ikilik|binary|ikili/.test(t)&&ints.length&&/^[01]+$/.test(String(t.match(/\d+/)[0])))return{t:t.match(/\d+/)[0]+' (ikilik) = '+parseInt(t.match(/\d+/)[0],2)+' (onluk)'};
+if(/(ikilik|binary|sekizlik|onaltılık|hex)/.test(t)&&/çevir|yaz|nedir/.test(t)&&ints.length){const n=ints[0],b=/ikilik|binary/.test(t)?2:/sekizlik/.test(t)?8:16;return{t:n+' sayısı '+b+'\'lik tabanda: '+n.toString(b).toUpperCase()}}
+if(m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:den|dan|ten|tan)\s*(\d+(?:[.,]\d+)?)\s*(?:e|a|ye|ya)?\s*(?:kaç yüzde|yüzde kaç)/)){const x=nm(m[1]),y=nm(m[2]);if(x===0)return null;const c=(y-x)/x*100;return{t:'Yüzde '+(c>=0?'artış':'azalış')+': %'+F(Math.abs(c))}}
+}catch(e){}
+return null}
+
+/* KOSTÜM, YETENEK, SERİ RENGİ */
+function tier(){const s=S.sr;if(!s||!s.son||gn2()-s.son>2)return 0;return s.n>=30?3:s.n>=10?2:1}
+function renk(){const b=$('sgb');if(!b)return;b.classList.remove('t10','t30');if(b.classList.contains('buz'))return;const t=tier();if(t===3)b.classList.add('t30');else if(t===2)b.classList.add('t10')}
+const _c=ciz;ciz=function(){_c();renk()};
+function esik(){const e=en();if(e>=10&&!S.e10){S.e10=1;save();tu('🎉 10. seri! Serinin rengi değişti, kostümler ve özel yetenekler açıldı! ☰ → 🤖')}if(e>=30&&!S.e30){S.e30=1;save();tu('👑 30. seri! Serin altın renkli oldu!')}renk()}
+const _g=gonder;gonder=function(t,cb){_g(t,cb);setTimeout(esik,400)};
+const ks=document.createElement('div');ks.className='sh';ks.id='kys';ks.innerHTML='<div class="cd" id="kysc"></div>';document.body.appendChild(ks);ks.onclick=e=>{if(e.target===ks)kp('kys')};
+const OF={hat:[['🎩',10],['🧢',10],['🎓',20],['👑',30],['🎅','kf']],yuz:[['🕶️',10],['👓',10],['🥽',20]],boyun:[['🧣',10],['🎀',10],['📿',20]],yan:[['🎸',20],['🪄',30],['🏆',30]]};
+const SN={hat:'🎩 Şapka',yuz:'😎 Yüz',boyun:'🧣 Boyun',yan:'🎸 Yan'},acik=r=>r==='kf'?!!(S.kf&&S.kf.ok):en()>=r;
+function kys(){if(!S.sr){tu('Önce seri güncellemesi lazım');return}const k=S.kos,e=en(),kil=e<10;
+let h='<h2>🤖 Kostüm ve yetenekler</h2><div class="mk"><span class="mh">'+k.hat+'</span><span class="mb">🤖</span><span class="my">'+k.yuz+'</span><span class="mn">'+k.boyun+'</span><span class="ms">'+k.yan+'</span></div><div class="rw">En uzun serin: '+e+' gün'+(kil?' · 10 günlük seride kostümler ve yetenekler açılır 🔒':'')+'</div>';
+for(const s in OF)h+='<div class="rw"><label>'+SN[s]+'</label><div class="chips" data-s="'+s+'"><button class="chip'+(k[s]?'':' sel')+'" data-v="">Yok</button>'+OF[s].map(([x,r])=>'<button class="chip'+(k[s]===x?' sel':'')+'" data-v="'+x+'"'+(acik(r)?'':' disabled style="opacity:.4"')+'>'+x+(acik(r)?'':' 🔒'+(r==='kf'?'❄️':r))+'</button>').join('')+'</div></div>';
+h+='<div class="rw"><label>✨ Özel yetenekler</label>'+(kil?'🔒 10. seride açılır.':'<button class="chip" id="y1">❄️ Seri Koruyucu</button> <button class="chip" id="y2">💎 Elmas Yağmuru</button> <button class="chip" id="y3">🔮 Günün Falı</button>')+'</div><div class="rw"><button class="chip sel" id="yk">Tamam</button></div>';
+$('kysc').innerHTML=h;
+$('kysc').querySelectorAll('[data-s]').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.kos[c.dataset.s]=b.dataset.v;save();kys()}));
+if(!kil){
+$('y1').onclick=()=>{const f=gn2()-S.sr.son,n=Date.now();if(n-S.ab.kor<6048e5){tu('Seri Koruyucu haftada 1 kez: '+Math.ceil((6048e5-(n-S.ab.kor))/864e5)+' gün sonra');return}
+if(S.sr.son&&f>=2&&f<=4){S.sr.son=gn2()-1;S.ab.kor=n;save();ciz();tu('❄️ Serin kurtarıldı! Bugün bir mesaj yaz.')}else tu('Şu an Seri Koruyucuya gerek yok')};
+$('y2').onclick=()=>{if(S.ab.yag===bug()){tu('Bugün aldın, yarın gel');return}S.ab.yag=bug();S.kredi+=50;save();ciz();tu('💎 Elmas yağmuru! +50 💎')};
+$('y3').onclick=()=>{if(S.ab.fal===bug()){tu('Fal günde 1 kez 🔮');return}S.ab.fal=bug();S.kredi+=10;save();ciz();kp('kys');sis('🔮 '+pick(FAL)+' (+10 💎)')}}
+$('yk').onclick=()=>kp('kys');ag('kys')}
+const df=document.querySelector('.df'),kb=document.createElement('button');kb.textContent='🤖 Kostüm ve yetenekler';kb.onclick=()=>{dr(false);kys()};df.appendChild(kb);
+
+/* KIŞ FESTİVALİ */
+const KF={a:new Date('2026-12-09T00:00:00'),b:new Date('2026-12-31T23:59:59')};
+function kfKart(){const k=$('evsc');if(!k)return;k.querySelectorAll('.kfkart').forEach(x=>x.remove());const n=new Date();S.kf=S.kf||{son:'',n:0,ok:0};let s;
+if(n<KF.a)s='Başlangıç: 9 Aralık';else if(n>KF.b)s='Sona erdi';else s=S.kf.son===bug()?'✅ Bugünkü 100 💎 alındı ('+S.kf.n+'. gün). Yarın tekrar gel!':'<button class="chip sel" id="kfb">❄️ Bugünkü 100 💎 al</button>';
+k.insertAdjacentHTML('afterbegin','<div class="rw kfkart"><label>❄️ Kış Festivali (9–31 Aralık)</label>Her gün gir, 100 💎 bedava al. İlk alışta 🎅 Noel şapkası kostümü açılır (☰ → 🤖).<div style="margin-top:8px">'+s+'</div></div>');
+const b=$('kfb');if(b)b.onclick=()=>{S.kf.son=bug();S.kf.n++;S.kredi+=100;let m='❄️ +100 💎';if(!S.kf.ok){S.kf.ok=1;m+=' · 🎅 şapka açıldı!'}save();ciz();tu(m);kfKart()}}
+const k0=$('evsc');if(k0)new MutationObserver(()=>{const k=$('evsc');if(k&&!k.querySelector('.kfkart'))kfKart()}).observe(k0,{childList:true});
+setTimeout(()=>{const n=new Date();S.kf=S.kf||{son:'',n:0,ok:0};if(n>=KF.a&&n<=KF.b&&S.kf.son!==bug())tu('❄️ Kış Festivali: bugünkü 100 💎 seni bekliyor! ☰ → Etkinlikler')},8000);
+
+/* BAĞLANTI */
+const _rp=reply;
+reply=function(text){const t=lc(text).trim();
+if(!G&&t.charAt(0)!=='/'&&!/^öğret/.test(t)&&!kufur(t)){const x=soz(t)||mat2(t);if(x)return x}
+return _rp(text)};
+esik();ciz();
+});
+																							  </script>
 window.addEventListener('load',function(){
 const ULTRA={bas:'2026-12-08',bit:'2026-12-15',saat:24};
 FY[1]=200;FY[2]=500;FY[3]=1000;
